@@ -4,25 +4,26 @@
 - 对应主报告: `google-deepmind_mujoco_release_roadmap.md`
 - 统计窗口: 最近一年
 - 生成策略: GitHub release body + 外链文档摘录 + 相邻 release tag 的 GitHub compare 摘要
-- 版本总数: 16
-- 正式版数量: 16
+- 版本总数: 17
+- 正式版数量: 17
 - 预发布版数量: 0
-- 外链文档覆盖版本数: 15
-- compare 摘要覆盖版本数: 15
-- 最新版本: 4.0.0 (2026-11-06 23:39:53 CST)
+- 外链文档覆盖版本数: 16
+- compare 摘要覆盖版本数: 16
+- 最新版本: 4.0.1 (2026-11-11 23:47:30 CST)
 - 最早纳入统计版本: 3.4.0 (2025-12-06 07:17:44 CST)
 
 ## 分析策略决策
 - 请求模式: `auto`
 - 最终策略: `L1: Release-first`
-- 证据充分性评分: 2/6
-- 触发规则: migration_risk_high, ecosystem_in_repo
+- 证据充分性评分: 1/6
+- 触发规则: migration_risk_high
 - 决策说明:
   - MuJoCo 当前优先问题是窗口过滤与反推测质量控制，不默认用源码增强解决。
-  - 证据充分性评分 2/6，触发规则: migration_risk_high, ecosystem_in_repo。
+  - 证据充分性评分 1/6，触发规则: migration_risk_high。
   - 因此主脚本保持 L1，避免在主流程里默认引入额外源码分析成本。
 
 ## Release 时间线
+- 2026-11-11 23:47:30 CST | 4.0.1 | 正式版
 - 2026-11-06 23:39:53 CST | 4.0.0 | 正式版
 - 2026-10-23 05:45:20 CST | 3.17.0 | 正式版
 - 2026-10-14 17:29:02 CST | 3.16.0 | 正式版
@@ -41,6 +42,86 @@
 - 2025-12-06 07:17:44 CST | 3.4.0 | 正式版
 
 ## 证据附录
+
+### 4.0.1
+- 标题: 4.0.1
+- 类型: 正式版
+- 发布时间: 2026-11-11 23:47:30 CST
+- 链接: https://github.com/google-deepmind/mujoco/releases/tag/4.0.1
+- GitHub release body:
+# Version 4.0.1 (November 11, 2026)
+
+## Compiler
+
+1. [`21a076966`](https://github.com/google-deepmind/mujoco/commit/21a076966) Added [`mjs_getInStringVec`](https://mujoco.readthedocs.io/en/stable/APIreference/functions.html#mjs_getInStringVec) to read entries from an [mjStringVec](https://mujoco.readthedocs.io/en/stable/APIreference/APItypes.html#mjStringVec) by index.
+
+## Python bindings
+
+2. [`a937a4f91`](https://github.com/google-deepmind/mujoco/commit/a937a4f91) Enabled the MuJoCo Studio Web Viewer (`mujoco-studio --gfx=web` and
+   `mujoco.studio.launch_web`) on Windows by shipping the precompiled browser client in a platform-independent
+   `mujoco-studio-wasm` wheel installed automatically by `mujoco-studio`.
+
+## Bug fixes
+
+3. [`9ae9bad01`](https://github.com/google-deepmind/mujoco/commit/9ae9bad01) Fixed a bug in the sparse Cholesky factorization introduced in 4.0.0, which merged rows with
+   different descendants into one supernode and gave the Newton solver a wrong Hessian factor when the constraint
+   Jacobian is sparse, causing slow convergence, wrong accelerations and divergence ([#3767](https://github.com/google-deepmind/mujoco/issues/3767)).
+
+4. [`144ede984`](https://github.com/google-deepmind/mujoco/commit/144ede984) [`mj_loadAllPluginLibraries`](https://mujoco.readthedocs.io/en/stable/APIreference/functions.html#mj_loadAllPluginLibraries) now skips a dynamic library that fails to load with a warning
+   instead of calling [`mju_error`](https://mujoco.readthedocs.io/en/stable/APIreference/functions_override.html#mju_error), so one unloadable library in the plugin directory no longer aborts
+   [simulate](https://mujoco.readthedocs.io/en/stable/programming/samples.html#saSimulate) at startup. In the 4.0.0 macOS and Linux archives this happened with the USD...
+- 外链文档摘录:
+  - https://mujoco.readthedocs.io/en/stable/APIreference/APItypes.html#mjStringVec
+    - XML Reference
+    - API Reference
+    - Python Plugins
+    - C++
+    - Python
+    - API
+    - OpenUSD
+    - File Format Plugin
+    - Changelog
+    Enums used by theclassic renderer.
+    Enums used by thefilament renderer.
+    Enums used byengine plugins.
+    Note that the API does not use these enum types directly. Instead it uses ints, and the documentation/comments state
+    that certain ints correspond to certain enum types. This is because we want the API to be compiler-independent, and
+    the C standard does not dictate how many bytes must be used to represent an enum type. Nevertheless, for improved
+    readability, we recommend using these types when calling API functions which take them as arguments.
+    Structs used by theclassic renderer.
+    Structs used by thefilament renderer.
+    Structs used byengine plugins.
+    will not change how the library was compiled, and instead will
+    result in numerous link errors. In general, the header files distributed with precompiled MuJoCo should never be
+    changed by the user.
+    // floating point data type and minval#ifndef mjUSESINGLEtypedefdoublemjtNum;#define mjMINVAL    1E-15// minimum value in any denominator#elsetypedeffloatmjtNum;#define mjMINVAL    1E-15f#endif
+    Constants which are powers of 2. They are used as bitmasks for the field
+    typedefenummjtDisableBit{// disable default feature bitflagsmjDSBL_CONSTRAINT=1<<0,// entire constraint solvermjDSBL_EQUALITY=1<<1,// equality constraintsmjDSBL_FRICTIONLOSS=1<<2,// joint and tendon frictionloss constraintsmjDSBL_LIMIT=1<<3,// joint and tendon limit constraintsmjDSBL_CONTACT=1<<4,// contact constraintsmjDSBL_SPRING=1<<5,// passive spring forcesmjDSBL_DAMPER=1<<6,// passive damping forcesmjDSBL_GRAVITY=1<<7,// gravitational forcesmjDSBL_CLAMPCTRL=1<<8,// clamp control to specified rangemjDSBL_WARMSTART=1<<9,// warmstart constraint solvermjDSBL_FILTERPARENT=1<<10,// remove collisions with parent bodymjDSBL_ACTUATION=1<<11,// apply actuation forcesmjDSBL_REFSAFE=1<<12,// integrator safety: make ref[0]>=2*timestepmjDSBL_SENSOR=1<<13,// sensorsmjDSBL_MIDPHASE=1<<14,// mid-phase collision filteringmjDSBL_EULERDAMP=1<<15,// implicit integration of joint damping in Euler integratormjDSBL_AUTORESET=1<<16,// automatic reset when numerical issues are detectedmjDSBL_NATIVECCD=1<<17,// native convex collision detectionmjDSBL_ISLAND=1<<18,// constraint island discoverymjDSBL_MULTICCD=1<<19,// multiple CCD contact pointsmjNDISABLE=20// number of disable flags}mjtDisableBit;
+    typedefenummjtEnableBit{// enable optional feature bitflagsmjENBL_OVERRIDE=1<<0,// override contact parametersmjENBL_ENERGY=1<<1,// energy computationmjENBL_FWDINV=1<<2,// record solver statisticsmjENBL_INVDISCRETE=1<<3,// discrete-time inverse dynamicsmjENBL_SLEEP=1<<4,// sleepingmjENBL_DIAGEXACT=1<<5,// exact diagonal of constraint inertiamjENBL_IPC=1<<6,// IPC flex contact mode of the discrete integratormjENBL_SPECULATIVE=1<<7,// speculative contactsmjNENABLE=8// number of enable flags}mjtEnableBit;
+    represented as unit quaternions - which have 4 positional coordinates but 3 degrees of freedom each.
+    typedefenummjtJoint{// type of degree of freedommjJNT_FREE=0,// global position and orientation (quat)       (7)mjJNT_BALL,// orientation (quat) relative to parent        (4)mjJNT_SLIDE,// sliding distance along body-fixed axis       (1)mjJNT_HINGE// rotation angle (rad) around body-fixed axis  (1)}mjtJoint;
+    Geometric types supported by MuJoCo. The first group are “official” geom types that can be used in the model. The
+    second group are geom types that cannot be used in the model but are used by the visualizer to add decorative
+    typedefenummjtGeom{// type of geometric shape// regular geom typesmjGEOM_PLANE=0,// planemjGEOM_HFIELD,// height fieldmjGEOM_SPHERE,// spheremjGEOM_CAPSULE,// capsulemjGEOM_ELLIPSOID,// ellipsoidmjGEOM_CYLINDER,// cylindermjGEOM_BOX,// boxmjGEOM_MESH,// meshmjGEOM_SDF,// signed distance fieldmjNGEOMTYPES,// number of regular geom types// rendering-only geom types: not used in mjModel, not counted in mjNGEOMTYPESmjGEOM_ARROW=100,// arrowmjGEOM_ARROW1,// arrow without wedgesmjGEOM_ARROW2,// arrow in both directionsmjGEOM_LINE,// linemjGEOM_LINEBOX,// box with line edgesmjGEOM_FLEX,// flexmjGEOM_SKIN,// skinmjGEOM_LABEL,// text labelmjGEOM_TRIANGLE,// trianglemjGEOM_NONE=1001// missing geom type}mjtGeom;
+    typedefenummjtProjection{// type of camera projectionmjPROJ_PERSPECTIVE=0,// perspectivemjPROJ_ORTHOGRAPHIC// orthographic}mjtProjection;
+    typedefenummjtCamLight{// tracking mode for camera and lightmjCAMLIGHT_FIXED=0,// pos and rot fixed in bodymjCAMLIGHT_TRACK,// pos tracks body, rot fixed in globalmjCAMLIGHT_TRACKCOM,// pos tracks subtree com, rot fixed in bodymjCAMLIGHT_TARGETBODY,// pos fixed in body, rot tracks target bodymjCAMLIGHT_TARGETBODYCOM// pos fixed in body, rot tracks target subtree com}mjtCamLight;
+    typedefenummjtLightType{// type of lightmjLIGHT_SPOT=0,// spotmjLIGHT_DIRECTIONAL,// directionalmjLIGHT_POINT,// pointmjLIGHT_IMAGE,// image-based}mjtLightType;
+    typedefenummjtTexture{// type of tex...
+- Compare 摘要: 4.0.0 -> 4.0.1
+  - commits: 47
+  - files changed: 193
+  - additions: 4864
+  - deletions: 17201
+  - top directories: .github, .readthedocs.yml, CMakeLists.txt, MODULE.bazel, README.md, cmake
+  - representative files:
+    - python/mujoco/studio/netimgui/Code/ServerApp/Source/Fonts/Roboto_Medium.cpp (removed, +0/-4828)
+    - python/mujoco/studio/netimgui/Code/ServerApp/Source/NetImguiServer_UI.cpp (removed, +0/-1178)
+    - python/mujoco/studio/netimgui/Code/Client/Private/NetImgui_Client.cpp (removed, +0/-1081)
+    - python/mujoco/studio/netimgui/Code/Client/Private/NetImgui_Api.cpp (removed, +0/-952)
+    - model/flex/bag_hoop.xml (added, +922/-0)
+    - python/mujoco/studio/web/ui_codec.cc (added, +846/-0)
+    - python/mujoco/studio/web/headless_ui_session_test.cc (added, +699/-0)
+    - python/mujoco/studio/netimgui/Code/ServerApp/Source/NetImguiServer_RemoteClient.cpp (removed, +0/-670)
 
 ### 4.0.0
 - 标题: 4.0.0
@@ -275,6 +356,11 @@
     prior to 1.0.0, consult themigration guide.
     For mujoco-py users, we includemigration notesbelow.
     A MuJoCo tutorial using the Python bindings is available here:
+    Starting in MuJoCo 4.0.0, the top-level
+    distribution is a metapackage that installs the core bindings
+    : Minimal core simulation bindings depending only on
+    Filament renderer bindings (automatically installs
+    : OpenUSD importer, exporter, and physics schemas; seeUSD exporterandOpenUSD.
     An interactive GUI viewer is provided as part of the Python package in the
     use cases are supported:managed viewer,standalone app, andpassive
     function launches the interactive viewer andblocks user codewhich is useful to support precise
@@ -298,11 +384,6 @@
     initialization function, the Python constructor calls the default initializer automatically, so for example
     Otherwise, the Python constructor zero-initializes the underlying C struct.
     -style initialization function have corresponding constructor overloads in Python,
-    in Python creates a new
-    is automatically called when the Python
-    class does not have a Python constructor. Instead, we provide three static factory functions
-    . The first function accepts a model XML as a string, while the latter two
-    functions accept the path to either an XML or MJB model file. All three functions optionally accept a Python
 - Compare 摘要: 3.16.0 -> 3.17.0
   - commits: 172
   - files changed: 300+ returned files (GitHub compare API file list cap)

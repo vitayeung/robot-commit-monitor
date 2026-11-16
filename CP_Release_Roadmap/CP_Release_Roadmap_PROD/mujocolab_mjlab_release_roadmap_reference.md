@@ -5,12 +5,12 @@
 - 统计窗口: 最近一年
 - 生成策略: GitHub release body + 外链文档摘录 + 相邻 release tag 的 GitHub compare 摘要 + tagged README/docs/examples/configs/高信号源码证据
 - 版本总数: 12
-- 正式版数量: 11
-- 预发布版数量: 1
+- 正式版数量: 12
+- 预发布版数量: 0
 - 外链文档覆盖版本数: 3
 - compare 摘要覆盖版本数: 11
-- 最新版本: v1.6.0 (2026-08-09 08:26:35 CST)
-- 最早纳入统计版本: v0.1.0 (2025-09-29 18:00:45 CST)
+- 最新版本: v1.6.1 (2026-11-15 09:34:00 CST)
+- 最早纳入统计版本: v1.0.0 (2026-01-29 13:38:09 CST)
 
 ## 分析策略决策
 - 请求模式: `auto`
@@ -23,6 +23,7 @@
   - 因此主脚本自动升级为 L2，补充 tagged README/docs/examples/configs/高信号源码证据。
 
 ## Release 时间线
+- 2026-11-15 09:34:00 CST | v1.6.1 | 正式版
 - 2026-08-09 08:26:35 CST | v1.6.0 | 正式版
 - 2026-07-22 23:54:36 CST | v1.5.3 | 正式版
 - 2026-07-18 00:59:02 CST | v1.5.2 | 正式版
@@ -34,9 +35,28 @@
 - 2026-02-15 09:55:52 CST | v1.1.1 | 正式版
 - 2026-02-13 13:41:02 CST | v1.1.0 | 正式版
 - 2026-01-29 13:38:09 CST | v1.0.0 | 正式版
-- 2025-09-29 18:00:45 CST | v0.1.0 | 预发布版
 
 ## 证据附录
+
+### v1.6.1
+- 标题: mjlab v1.6.1
+- 类型: 正式版
+- 发布时间: 2026-11-15 09:34:00 CST
+- 链接: https://github.com/mujocolab/mjlab/releases/tag/v1.6.1
+- GitHub release body:
+This is a small compatibility release. Fresh installs of mjlab were getting a broken MuJoCo: mjviser 0.0.17 switched its dependency from `mujoco` to `mujoco-core`, and pip and uv installed `mujoco-core` 4.0.1 next to the pinned `mujoco` 3.11, with both writing into the same `mujoco/` directory (#1366). mjlab 1.6.1 caps mjviser below 0.0.17. Older mjlab releases can be fixed by adding `"mjviser<0.0.17"` to your dependencies.
+
+Full changelog: https://github.com/mujocolab/mjlab/compare/v1.6.0...v1.6.1
+- Compare 摘要: v1.6.0 -> v1.6.1
+  - commits: 1
+  - files changed: 3
+  - additions: 373
+  - deletions: 377
+  - top directories: CITATION.cff, pyproject.toml, uv.lock
+  - representative files:
+    - uv.lock (modified, +369/-373)
+    - CITATION.cff (modified, +2/-2)
+    - pyproject.toml (modified, +2/-2)
 
 ### v1.6.0
 - 标题: mjlab v1.6.0
@@ -396,7 +416,6 @@ The full lineup covers geometry, bodies, visuals, cameras, and lights. Custom op
 https://github.com/user-attachmen...
 - 外链文档摘录:
   - https://skypilot.readthedocs.io/
-    NewAnnouncing SkyPilot Platform and our $20M seed→
     Try SkyPilot PlatformTry Platform→
   - https://mujocolab.github.io/mjlab/main/index.html
     setup friction. It adopts the manager-based API introduced byIsaac Lab, where users compose
@@ -524,47 +543,47 @@ Some highlights:
 v1.1 will follow shortly after mjwarp exits beta (imminent), adding RGB-D camera support (experimental https://github.com/mujocolab/mjlab/pull/511).
 
 Cheers!
-- Compare 摘要: v0.1.0 -> v1.0.0
-  - commits: 662
-  - files changed: 300+ returned files (GitHub compare API file list cap)
-  - additions: 15336
-  - deletions: 2166
-  - top directories: .claude, .dockerignore, .github, .gitignore, .pre-commit-config.yaml, CITATION.cff
-  - representative files:
-    - notebooks/create_new_task.ipynb (added, +863/-0)
-    - scripts/benchmarks/generate_report.py (added, +852/-0)
-    - src/mjlab/sensor/raycast_sensor.py (added, +803/-0)
-    - src/mjlab/entity/entity.py (modified, +476/-150)
-    - src/mjlab/sensor/contact_sensor.py (added, +602/-0)
-    - docs/source/actuators.rst (added, +567/-0)
-    - src/mjlab/envs/mdp/events.py (modified, +457/-57)
-    - src/mjlab/managers/observation_manager.py (modified, +315/-46)
-
-### v0.1.0
-- 标题: v0.1.0 - Beta Release
-- 类型: 预发布版
-- 发布时间: 2025-09-29 18:00:45 CST
-- 链接: https://github.com/mujocolab/mjlab/releases/tag/v0.1.0
-- GitHub release body:
-**mjlab is public and on PyPI! 🎉**
-
-We're excited to announce the release of `mjlab`. It is available here on GitHub and on [PyPI](https://pypi.org/project/mjlab/).
-
-### Quick Demo
-
-See `mjlab` in action with a pre-trained motion imitation policy on the Unitree G1 humanoid:
-
-```bash
-uvx --from mjlab --with "mujoco-warp @ git+https://github.com/google-deepmind/mujoco_warp" demo
-```
-
-### Beta Release
-
-This is an early beta release - we're actively implementing missing features and would love your feedback on what to prioritize! The API may evolve as we incorporate community input, add new features and squash bugs.
-
-Thanks!
 
 # Tagged Repository Source Evidence
+
+## v1.6.1
+- README / repo positioning excerpt:
+![Project banner](https://raw.githubusercontent.com/mujocolab/mjlab/main/docs/source/_static/mjlab-banner.jpg)
+# mjlab
+[![GitHub Actions](https://img.shields.io/github/actions/workflow/status/mujocolab/mjlab/ci.yml?branch=main)](https://github.com/mujocolab/mjlab/actions/workflows/ci.yml?query=branch%3Amain)
+[![Documentation](https://github.com/mujocolab/mjlab/actions/workflows/docs.yml/badge.svg)](https://mujocolab.github.io/mjlab/)
+[![License](https://img.shields.io/github/license/mujocolab/mjlab)](https://github.com/mujocolab/mjlab/blob/main/LICENSE)
+[![MuJoCo Warp](https://img.shields.io/badge/MuJoCo_Warp-3.11.0-blue)](https://github.com/google-deepmind/mujoco_warp/releases/tag/v3.11.0)
+[![Nightly Benchmarks](https://img.shields.io/badge/Nightly-Benchmarks-blue)](https://mujocolab.github.io/mjlab/nightly/)
+[![PyPI](https://img.shields.io/pypi/v/mjlab)](https://pypi.org/project/mjlab/)
+## Getting Started
+mjlab requires an NVIDIA GPU for training. macOS is supported for evaluation only.
+For alternative installation methods (PyPI, Docker), see the [Installation Guide](https://mujocolab.github.io/mjlab/main/source/installation.html).
+## Training Examples
+### 1. Velocity Tracking
+Train a Unitree G1 humanoid to follow velocity commands on flat terrain:
+uv run train Mjlab-Velocity-Flat-Unitree-G1 --env.scene.num-envs 4096
+**Multi-GPU Training:** Scale to multiple GPUs using `--gpu-ids`:
+uv run train Mjlab-Velocity-Flat-Unitree-G1 \
+--gpu-ids "[0, 1]" \
+--env.scene.num-envs 4096
+uv run play Mjlab-Velocity-Flat-Unitree-G1 --wandb-run-path your-org/mjlab/run-id
+### 2. Motion Imitation
+uv run train Mjlab-Tracking-Flat-Unitree-G1 --registry-name your-org/motions/motion-name --env.scene.num-envs 4096
+uv run play Mjlab-Tracking-Flat-Unitree-G1 --wandb-run-path your-org/mjlab/r...
+- High-signal repository paths at this tag:
+  - README.md
+  - docs/conf.py
+  - docs/index.rst
+  - scripts/cloud/README.md
+  - scripts/benchmarks/README.md
+  - docs/source/faq.rst
+  - docs/source/scene.rst
+  - docs/source/events.rst
+  - docs/source/actions.rst
+  - docs/source/metrics.rst
+  - docs/source/rewards.rst
+  - docs/source/terrain.rst
 
 ## v1.6.0
 - README / repo positioning excerpt:
@@ -1262,51 +1281,4 @@ uv run play Mjlab-Tracking-Flat-Unitree-G1 --wandb-run-path your-org/mjl...
     (:issue:`1035`).
     - Fixed ``TerrainGenerator`` overwriting custom geom names set by sub-terrain
     - Fixed ``TorchArray`` not expanding world-shared model fields to ``nworld``
-    with mujoco_warp 3.10.0.2, which allocates them as real size-1 arrays
-    instead of stride-0 broadcast views. Multi-env indexing of fields like
-    ``soft_joint_pos_limits`` raised ``IndexError`` during resets (:issue:`1093`).
-    - Fixed ``mdp.bad_orientation`` returning NaN when float32 rounding in
-    outside ``[-1, 1]``, making ``torch.acos`` return NaN and silently
-    suppressing the termination for flipped robots. The argument is now clamped
-    to ``[-1, 1]``.
-    - Fixed a crash when using command delay on ideal PD (or other custom)
-    config into a single gather, delay, control-law evaluation, and control
-    write, removing per-group host overhead (:issue:`1035`).
-    Version 1.5.0 (June 28, 2026)
-    - Added ``reduce="max"`` to ``MetricsTermCfg`` for reporting episode-peak values
-    - Added ``BuiltinDcMotorActuator``, a native MuJoCo ``<dcmotor>`` wrapper.
-    Sup...
-  - [M] docs/source/randomization.rst
-    Excerpt:
-    .. _domain_randomization:
-    Domain Randomization
-    ====================
-    Domain randomization varies physical parameters during training so that policies
-    are robust to modeling errors and real-world variation. This guide shows
-    how to attach randomization terms to an environment using ``EventTermCfg`` and
-    the ``dr`` module.
-    Quick Start
-    from mjlab.managers.scene_entity_config import SceneEntityCfg
-    "asset_cfg": SceneEntityCfg("robot", geom_names=[".*_foot.*"]),
-    "ranges": (0.3, 1.2),
-    automatically tracks the fields that need to be expanded for per-world
-    model). For example, ``dr.geom_friction`` writes to ``sim.model.geom_friction``,
-    :header-rows: 1
-    :widths: 28 18 34 20
-    - MuJoCo field
-    - Description
-    - Notes
-    - ``geom_friction``
-    - Sliding, torsional, and rolling friction coefficients
-    - Default axis: 0 (tangential only)
-    - ``geom_pos``
-    - Position of the geom in the parent body frame
-    - ``geom_quat``
-    - Orientation of the geom frame
-    - Accepts roll/pitch/yaw ranges (radians); composes with default
-    - ``geom_rgba``
-    - Color and transparency (RGBA)
-    - ``geom_size``
-    - Geom-specific size parameters (radius, half-lengths, etc.)
-    - Automatically recomputes ``geom_rbound`` and ``geom_aabb``
-    - ``geo...
+    with mujoco_warp 3.10.0.2, which allocates them as real size-1 array...
