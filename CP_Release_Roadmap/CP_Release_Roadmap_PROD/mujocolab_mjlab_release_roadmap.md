@@ -2,9 +2,9 @@
 
 - 仓库: `mujocolab/mjlab`
 - 统计窗口: 最近一年
-- 最新版本: v1.6.1 (2026-11-15 09:34:00 CST)
+- 最新版本: demo-assets (2026-11-28 07:53:05 CST)
 - 纳入统计的最早版本: v1.0.0 (2026-01-29 13:38:09 CST)
-- 版本概况: 最近一年共 12 个版本，其中正式版 12 个、预发布版 0 个
+- 版本概况: 最近一年共 13 个版本，其中正式版 12 个、预发布版 1 个
 - 详细证据索引: `mujocolab_mjlab_release_roadmap_reference.md`
 
 ## 核心判断
@@ -15,7 +15,7 @@
 
 - 框架已获得初步的生态系统认可，Unitree Robotics 和 PAL Robotics 等厂商已发布基于 mjlab 的官方 RL 环境。这表明 mjlab 正在从学术原型向行业可用的训练基础设施过渡，但 Windows 支持和 macOS 训练能力仍是明确的平台限制。
 
-- v1.6.1 是纯兼容性修复版本，不引入新功能：上游 `mjviser` 0.0.17 将依赖从 `mujoco` 切换到 `mujoco-core`，导致全新安装时 `mujoco-core` 4.0.1 与固定的 `mujoco` 3.11 写入同一 `mujoco/` 目录，产生损坏的 MuJoCo 环境。v1.6.1 通过将 `mjviser` 上限锁定在 0.0.17 以下解决该问题，说明当前阶段的产品风险已从 API 演进转向依赖链一致性。
+- 最新标签 `demo-assets` 不是框架功能版本，而是为 `uv run demo` 提供预训练检查点和动作数据的资产标签。其代码侧变化集中在触觉感知方向：新增 `tactile_sensor` 传感器模块、`tactile_sensor` 与 `tactile_braille` 两个演示脚本，以及 Sharpa Wave 机器人的左右手 XML 资产。这说明 mjlab 的能力边界正从本体运动控制向接触/触觉感知延伸。
 
 ## 产品演进主线
 
@@ -27,7 +27,15 @@
 
 - **执行器建模从基础 PD 到完整的电机模型**：v1.3.0 简化了执行器配置（延迟内联化、XML 类型自动检测），v1.4.0 添加原生隐式 PD 执行器，v1.5.0 引入完整的直流电机执行器（支持电压/位置/速度模式、反电动势、热模型、LuGre 摩擦）。v1.5.1 新增 `MeshCfg` 网格编辑能力和 `SimulationCfg.broadphase` 碰撞配置，并修复了融合执行器命令延迟的共享问题。这使 mjlab 能够更准确地模拟真实机器人硬件。
 
+- **感知能力从本体状态向接触/触觉扩展**：`demo-assets` 标签新增 `src/mjlab/sensor/tactile_sensor.py` 传感器模块，并配套 `tactile_sensor` 与 `tactile_braille` 两个演示脚本，以及 Sharpa Wave 机器人的左右手 XML 资产。这使 mjlab 的传感器体系在 RayCast、接触、相机之外增加了触觉维度，对灵巧操作和接触密集型任务的训练具有直接价值。
+
 ## 版本演进解读
+
+### demo-assets（2026-11-28）
+
+- 该标签为 `uv run demo` 提供预训练检查点和动作数据，属于演示资产发布而非框架功能版本。代码侧同时新增触觉感知能力：`src/mjlab/sensor/tactile_sensor.py` 传感器模块、`scripts/demos/tactile_sensor.py` 与 `scripts/demos/tactile_braille.py` 两个演示脚本，以及 Sharpa Wave 机器人的 `left_hand.xml` 和 `right_hand.xml` 手部资产。
+- 对产品价值而言，触觉传感器模块把手部接触信号纳入 mjlab 的传感器体系，配合 Sharpa Wave 手部模型和盲文（braille）演示，为灵巧操作与接触密集型任务提供了可直接运行的示例入口；预训练检查点则降低了首次体验 `uv run demo` 的门槛。
+- 兼容性说明：该标签未提供破坏性变更说明，`tactile_sensor` 的具体 API 形态与配置方式细节证据不足。Viser 查看器场景代码（`src/mjlab/viewer/viser/scene.py`）与事件测试（`tests/test_events.py`）同期有改动，但改动意图细节证据不足，升级前需自行验证查看器与自定义事件项的行为。
 
 ### v1.6.1（2026-11-15）
 
@@ -119,8 +127,8 @@
 
 - **采用时机**：mjlab 已从 v1.0.0 开始稳定，依赖链已完全通过 PyPI 管理。对于需要 GPU 加速机器人学习框架的团队，当前版本（v1.6.1）已具备生产级能力，包括完整的域随机化（物理、光照、纹理）、确定性地形课程和多种执行器模型。新项目应直接从 v1.6.1 开始，以同时获得 v1.6.0 的功能扩展与部分重置正确性修复，以及 v1.6.1 的安装可靠性修复。
 
-- **迁移成本**：从 v1.2.0 到 v1.5.0 的每个主要版本都包含破坏性变更。域随机化接口在 v1.2.0 完全重写，执行器配置在 v1.3.0 简化，XML 执行器配置类合并。v1.6.0 引入了新的破坏性变更：`CollisionCfg` 必须显式设置四个碰撞字段、`CommandTerm._update_command` 必须添加 `env_ids` 参数、`ViewerConfig` 改为仅关键字构造。从 v1.5.x 升级到 v1.6.0 需要检查自定义命令项和碰撞配置；v1.6.0 到 v1.6.1 无 API 变更，可直接升级。
+- **迁移成本**：从 v1.2.0 到 v1.5.0 的每个主要版本都包含破坏性变更。域随机化接口在 v1.2.0 完全重写，执行器配置在 v1.3.0 简化，XML 执行器配置类合并。v1.6.0 引入了新的破坏性变更：`CollisionCfg` 必须显式设置四个碰撞字段、`CommandTerm._update_command` 必须添加 `env_ids` 参数、`ViewerConfig` 改为仅关键字构造。从 v1.5.x 升级到 v1.6.0 需要检查自定义命令项和碰撞配置；v1.6.0 到 v1.6.1 无 API 变更，可直接升级。`demo-assets` 为资产标签，不构成版本升级路径上的节点。
 
-- **目标用户**：mjlab 最适合需要大规模并行训练（4096+ 环境）的机器人学习团队，特别是四足和人形机器人运动控制。框架已获得 Unitree Robotics 和 PAL Robotics 的官方支持，表明在行业应用中有实际价值。macOS 仅支持评估，Windows 支持可能滞后，训练必须在 Linux 上使用 NVIDIA GPU 进行。
+- **目标用户**：mjlab 最适合需要大规模并行训练（4096+ 环境）的机器人学习团队，特别是四足和人形机器人运动控制。框架已获得 Unitree Robotics 和 PAL Robotics 的官方支持，表明在行业应用中有实际价值。macOS 仅支持评估，Windows 支持可能滞后，训练必须在 Linux 上使用 NVIDIA GPU 进行。`demo-assets` 新增的触觉传感器与 Sharpa Wave 手部资产，使灵巧操作与接触感知方向的团队也具备可评估的入口。
 
-- **生态系统观察点**：v1.5.0 的 research.rst 列出了多个基于 mjlab 的衍生项目（Asimov 双足机器人、H1 运动、MyoSuite 肌肉骨骼集成、LEAP Hand 灵巧操作等），表明社区正在围绕框架构建工具链。v1.6.0 新增的光照和纹理域随机化进一步扩展了 sim-to-real 的覆盖范围，`GeomCfg` 和 `ViewerConfig.geom_group`/`site_group` 增强了场景定制能力。v1.6.1 暴露的 `mjviser` 依赖切换问题提示需关注查看器相关传递依赖的版本锁定策略，建议关注 `unitreerobotics/unitree_rl_mjlab` 和 `pal-robotics/pal_mjlab` 等官方仓库的更新，它们反映了框架在真实机器人平台上的应用方向。
+- **生态系统观察点**：v1.5.0 的 research.rst 列出了多个基于 mjlab 的衍生项目（Asimov 双足机器人、H1 运动、MyoSuite 肌肉骨骼集成、LEAP Hand 灵巧操作等），表明社区正在围绕框架构建工具链。v1.6.0 新增的光照和纹理域随机化进一步扩展了 sim-to-real 的覆盖范围，`GeomCfg` 和 `ViewerConfig.geom_group`/`site_group` 增强了场景定制能力。v1.6.1 暴露的 `mjviser` 依赖切换问题提示需关注查看器相关传递依赖的版本锁定策略。`demo-assets` 中 `docs/source/research.rst` 有较大幅度更新，说明基于 mjlab 的学术工作仍在持续积累；建议关注 `unitreerobotics/unitree_rl_mjlab` 和 `pal-robotics/pal_mjlab` 等官方仓库的更新，它们反映了框架在真实机器人平台上的应用方向。

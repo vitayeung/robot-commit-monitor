@@ -4,12 +4,12 @@
 - 对应主报告: `mujocolab_mjlab_release_roadmap.md`
 - 统计窗口: 最近一年
 - 生成策略: GitHub release body + 外链文档摘录 + 相邻 release tag 的 GitHub compare 摘要 + tagged README/docs/examples/configs/高信号源码证据
-- 版本总数: 12
+- 版本总数: 13
 - 正式版数量: 12
-- 预发布版数量: 0
+- 预发布版数量: 1
 - 外链文档覆盖版本数: 3
-- compare 摘要覆盖版本数: 11
-- 最新版本: v1.6.1 (2026-11-15 09:34:00 CST)
+- compare 摘要覆盖版本数: 12
+- 最新版本: demo-assets (2026-11-28 07:53:05 CST)
 - 最早纳入统计版本: v1.0.0 (2026-01-29 13:38:09 CST)
 
 ## 分析策略决策
@@ -23,6 +23,7 @@
   - 因此主脚本自动升级为 L2，补充 tagged README/docs/examples/configs/高信号源码证据。
 
 ## Release 时间线
+- 2026-11-28 07:53:05 CST | demo-assets | 预发布版
 - 2026-11-15 09:34:00 CST | v1.6.1 | 正式版
 - 2026-08-09 08:26:35 CST | v1.6.0 | 正式版
 - 2026-07-22 23:54:36 CST | v1.5.3 | 正式版
@@ -37,6 +38,29 @@
 - 2026-01-29 13:38:09 CST | v1.0.0 | 正式版
 
 ## 证据附录
+
+### demo-assets
+- 标题: Demo assets
+- 类型: 预发布版
+- 发布时间: 2026-11-28 07:53:05 CST
+- 链接: https://github.com/mujocolab/mjlab/releases/tag/demo-assets
+- GitHub release body:
+Pretrained checkpoint and motion for uv run demo.
+- Compare 摘要: v1.6.1 -> demo-assets
+  - commits: 85
+  - files changed: 273
+  - additions: 14884
+  - deletions: 1407
+  - top directories: .github, .pre-commit-config.yaml, CLAUDE.md, Makefile, README.md, docs/conf.py
+  - representative files:
+    - scripts/demos/tactile_braille.py (added, +592/-0)
+    - tests/test_events.py (modified, +183/-193)
+    - src/mjlab/asset_zoo/robots/sharpa_wave/xmls/left_hand.xml (added, +318/-0)
+    - src/mjlab/asset_zoo/robots/sharpa_wave/xmls/right_hand.xml (added, +317/-0)
+    - scripts/demos/tactile_sensor.py (added, +296/-0)
+    - src/mjlab/sensor/tactile_sensor.py (added, +293/-0)
+    - src/mjlab/viewer/viser/scene.py (modified, +198/-94)
+    - docs/source/research.rst (modified, +209/-26)
 
 ### v1.6.1
 - 标题: mjlab v1.6.1
@@ -415,8 +439,6 @@ The full lineup covers geometry, bodies, visuals, cameras, and lights. Custom op
 
 https://github.com/user-attachmen...
 - 外链文档摘录:
-  - https://skypilot.readthedocs.io/
-    Try SkyPilot PlatformTry Platform→
   - https://mujocolab.github.io/mjlab/main/index.html
     setup friction. It adopts the manager-based API introduced byIsaac Lab, where users compose
     - Sensors
@@ -545,6 +567,388 @@ v1.1 will follow shortly after mjwarp exits beta (imminent), adding RGB-D camera
 Cheers!
 
 # Tagged Repository Source Evidence
+
+## demo-assets
+- README / repo positioning excerpt:
+![Project banner](https://raw.githubusercontent.com/mujocolab/mjlab/main/docs/source/_static/mjlab-banner.jpg)
+# mjlab
+[![GitHub Actions](https://img.shields.io/github/actions/workflow/status/mujocolab/mjlab/ci.yml?branch=main)](https://github.com/mujocolab/mjlab/actions/workflows/ci.yml?query=branch%3Amain)
+[![Documentation](https://github.com/mujocolab/mjlab/actions/workflows/docs.yml/badge.svg)](https://mujocolab.github.io/mjlab/)
+[![License](https://img.shields.io/github/license/mujocolab/mjlab)](https://github.com/mujocolab/mjlab/blob/main/LICENSE)
+[![MuJoCo Warp](https://img.shields.io/badge/MuJoCo_Warp-4.0.1-blue)](https://github.com/google-deepmind/mujoco_warp/releases/tag/v4.0.1)
+[![Nightly Benchmarks](https://img.shields.io/badge/Nightly-Benchmarks-blue)](https://mujocolab.github.io/mjlab/nightly/)
+[![PyPI](https://img.shields.io/pypi/v/mjlab)](https://pypi.org/project/mjlab/)
+## Getting Started
+mjlab requires an NVIDIA GPU for training. macOS is supported for evaluation only.
+For alternative installation methods (PyPI, Docker), see the [Installation Guide](https://mujocolab.github.io/mjlab/main/source/installation.html).
+## Training Examples
+### 1. Velocity Tracking
+Train a Unitree G1 humanoid to follow velocity commands on flat terrain:
+uv run train Mjlab-Velocity-Flat-Unitree-G1 --env.scene.num-envs 4096
+**Multi-GPU Training:** Scale to multiple GPUs using `--gpu-ids`:
+uv run train Mjlab-Velocity-Flat-Unitree-G1 \
+--gpu-ids "[0, 1]" \
+--env.scene.num-envs 4096
+uv run play Mjlab-Velocity-Flat-Unitree-G1 --wandb-run-path your-org/mjlab/run-id
+### 2. Motion Imitation
+uv run train Mjlab-Tracking-Flat-Unitree-G1 --registry-name your-org/motions/motion-name --env.scene.num-envs 4096
+uv run play Mjlab-Tracking-Flat-Unitree-G1 --wandb-run-path your-org/mjlab/run...
+- High-signal repository paths at this tag:
+  - README.md
+  - docs/conf.py
+  - docs/index.rst
+  - scripts/cloud/README.md
+  - scripts/benchmarks/README.md
+  - docs/source/faq.rst
+  - docs/source/scene.rst
+  - docs/source/events.rst
+  - docs/source/actions.rst
+  - docs/source/metrics.rst
+  - docs/source/rewards.rst
+  - docs/source/terrain.rst
+- Changed high-signal files against previous included release:
+  - [M] README.md
+    Excerpt:
+    ![Project banner](https://raw.githubusercontent.com/mujocolab/mjlab/main/docs/source/_static/mjlab-banner.jpg)
+    # mjlab
+    [![GitHub Actions](https://img.shields.io/github/actions/workflow/status/mujocolab/mjlab/ci.yml?branch=main)](https://github.com/mujocolab/mjlab/actions/workflows/ci.yml?query=branch%3Amain)
+    [![Documentation](https://github.com/mujocolab/mjlab/actions/workflows/docs.yml/badge.svg)](https://mujocolab.github.io/mjlab/)
+    [![License](https://img.shields.io/github/license/mujocolab/mjlab)](https://github.com/mujocolab/mjlab/blob/main/LICENSE)
+    [![MuJoCo Warp](https://img.shields.io/badge/MuJoCo_Warp-4.0.1-blue)](https://github.com/google-deepmind/mujoco_warp/releases/tag/v4.0.1)
+    [![Nightly Benchmarks](https://img.shields.io/badge/Nightly-Benchmarks-blue)](https://mujocolab.github.io/mjlab/nightly/)
+    [![PyPI](https://img.shields.io/pypi/v/mjlab)](https://pypi.org/project/mjlab/)
+    ## Getting Started
+    mjlab requires an NVIDIA GPU for training. macOS is supported for evaluation only.
+    For alternative installation methods (PyPI, Docker), see the [Installation Guide](https://mujocolab.github.io/mjlab/main/source/installation.html).
+    ## Training Examples
+    ### 1. Velocity Tracking
+    Train a Unitree G1 humanoid to follow velocity commands on flat terrain:
+    uv run train Mjlab-Velocity-Flat-Unitree-G1 --env.scene.num-envs 4096
+    **Multi-GPU Training:** Scale to multiple GPUs using `--gpu-ids`:
+    uv run train Mjlab-Velocity-Flat-Unitree-G1 \
+    --gpu-ids "[0, 1]" \
+    --env.scene.num-envs 4096
+    uv run play Mjlab-Velocity-Flat-Unitree-G1 --wandb-run-path your-org/mjlab/run-id
+    ### 2. Motion Imitation
+    uv run train Mjlab-Tracking-Flat-Unitree-G1 --registry-name your-org/motions/motion-name --env.scene.num-envs 4096
+    uv run play Mjlab-Tracking-Flat-Unitree-G1 --wandb-run-path your-org/mjlab/run...
+  - [M] docs/conf.py
+    Excerpt:
+    Suppress the ugly __init__ signature for dataclass Cfg classes.
+    Functions: skip_member, process_signature, process_docstring, setup
+  - [M] docs/source/actuators.rst
+    Excerpt:
+    .. _actuators:
+    Actuators
+    =========
+    Actuators convert high-level commands (position, velocity, effort) into
+    low-level efforts that drive joints. They are configured through the
+    ``articulation`` field of :ref:`EntityCfg <entity>`. mjlab provides
+    **built-in** actuators that leverage the physics engine's implicit
+    integration for best stability, and **explicit** actuators for custom
+    robot_cfg = EntityCfg(
+    spec_fn=lambda: load_robot_spec(),
+    stiffness=80.0,
+    damping=10.0,
+    effort_limit=100.0,
+    Add delay fields directly on any actuator config to model communication
+    stiffness=80.0,
+    damping=10.0,
+    delay_min_lag=2,  # Minimum 2 physics steps
+    delay_max_lag=5,  # Maximum 5 physics steps
+    The key design decision when configuring actuators is whether to use
+    All actuator configs share a few common fields inherited from
+    - ``target_names_expr``: Tuple of regex patterns matched against joint
+    - ``armature``: Reflected rotor inertia added to the target joint.
+    - ``frictionloss``: Static friction (stiction) modeled as a constraint
+    `frictionloss <https://mujoco.readthedocs.io/en/stable/XMLreference.html#body-joint-frictionloss>`_.
+    `<dcmotor> <https://mujoco.readthedocs.io/en/stable/XMLreference.html#actuator-dcmotor>`_
+    voltage reaches Vmax. POSITION mode pins v_target = 0 (the kd term acts on
+    thermal model with I^2R heating, cogging ripple, LuGre friction.
+    # Mobile manipulator: PD for arm joints, velocity control for wheels.
+    stiffness=100.0,
+    damping=10.0,
+    effort_limit=150.0,
+    damping=20.0,
+    effort_limit=50.0,
+    # Ideal PD for hips, DC motor model with torque-speed curve for knees.
+    stiffness=80.0,
+    damping=10.0,
+    effort_limit=100.0,
+    stiffness=80.0,
+    damping=10.0,
+    effort_limit=25.0,       # Continuous torque limit
+    saturation_effort=50.0,  # Peak torque at stall
+    velocity_limit=30.0,     # No-load speed (r...
+  - [M] docs/source/changelog.rst
+    Excerpt:
+    =========
+    Changelog
+    =========
+    Upcoming version (not yet released)
+    -----------------------------------
+    Added
+    ^^^^^
+    - Added ``play --checkpoint-file latest`` to load the last checkpoint of the newest
+    - Added ``GridPatternCfg.offset`` to shift the ray grid in frame-local XY.
+    - ``GridPatternCfg.resolution`` accepts a per-axis ``(x, y)`` tuple.
+    - Added a ``cu126`` extra (``uv sync --extra cu126``) that installs torch built for
+    CUDA 12.6, for machines whose NVIDIA driver is older than 580. It does not include
+    - Added ``SimulationCfg.graph_conditional`` to toggle MuJoCo Warp's CUDA graph
+    conditional nodes, which require CUDA 12.4 or newer.
+    - Added ``SimulationCfg.nccdmax`` to set the number of convex collision detection
+    contacts allocated per world separately from ``nconmax``. Contribution by
+    - ``RslRlBaseRunnerCfg.logger`` accepts the import path of an
+    - Added ``RewardManager.term_rewards`` and ``RewardManager.get_term()`` for the
+    per-term reward vector from the last step :issue:`1223`.
+    - Added ``MjlabOnPolicyRunner.get_export_metadata()`` so custom runners can add
+    - The Unitree G1 model limits ankle roll and pitch jointly, with fixed tendons that
+    - Upgraded MuJoCo and MuJoCo Warp to 4.0.1. mjlab now depends on ``mujoco-core``
+    - ``requires_model_fields`` no longer takes ``recompute``: the event manager infers
+    - ``dr.geom_size`` now recomputes broadphase bounds with ``set_const`` after the event
+    - Regex keys in ``init_state.joint_pos``/``joint_vel``, ``posture_target`` and spec
+    config ``*_names_expr`` fields now match whole names, so ``"joint1"`` no longer
+    matches ``joint10``. Keys in ``joint_pos``, ``joint_vel`` or ``posture_target`` that
+    - Tracking body velocity rewards rotate the reference by the anchor yaw offset and
+    - Heightfield terrains now lay hfield rows along y an...
+  - [M] docs/source/contributing.rst
+    Excerpt:
+    Contributing
+    ============
+    Bug fixes and documentation improvements are always welcome.
+    .. important::
+    For new features, please
+    `open an issue <https://github.com/mujocolab/mjlab/issues>`_ first so
+    we can discuss whether it fits the project scope.
+    Development setup
+    Building the docs
+    make docs
+    The HTML output is written to ``docs/_build/``. For live reload during
+    make docs-watch
+    1. Fork the repository and create a feature branch.
+    2. Make your changes.
+    3. Run ``make test-all`` to verify formatting, type checking, and tests
+    4. Add an entry to the "Upcoming version" section in
+    ``docs/source/changelog.rst`` under the appropriate category
+    5. Submit a pull request.
+    /update-mjwarp e28c6038cdf8a353b4146974e4cf37e74dda809a
+  - [M] docs/source/curriculum.rst
+    Excerpt:
+    .. _curriculum:
+    Curriculum
+    ==========
+    The curriculum manager adjusts training conditions based on policy
+    performance. Training begins with an easier problem and difficulty
+    increases as the policy demonstrates it can handle the current
+    conditions. Common uses include advancing robots to harder terrain,
+    widening command velocity ranges, and ramping reward penalty weights
+    :header-rows: 1
+    :widths: 24 76
+    - Description
+    - Measures how far each robot traveled during the episode. Robots
+    - Widens velocity command ranges based on training step count.
+    - Adjusts a reward term's weight and/or params according to
+    function and also supports modifying reward function parameters.
+    - Adjusts a termination term's params according to training step
+    {"step": 0, "weight": -0.01},
+    {"step": 12000, "weight": -0.1},
+    {"step": 24000, "weight": -1.0},
+    example, tightening a tracking tolerance as training progresses:
+    {"step": 0, "params": {"std": 0.5}},
+    {"step": 20000, "params": {"std": 0.3}},
+    {"step": 50000, "params": {"std": 0.1}},
+    {"step": 24000, "weight": -1.0, "params": {"max_vel": 1.0}}
+    {"step": 12000, "params": {"threshold": 1000.0}},
+    {"step": 24000, "params": {"threshold": 700.0}},
+    {"step": 36000, "params": {"threshold": 400.0}},
+    type variants; rows represent difficulty levels, with row 0 being the
+    easiest and row ``num_rows - 1`` the hardest. When
+    starting row within ``[0, max_init_terrain_level]``. The
+    episode: a robot moves up once it covers ``promotion_fraction`` of it
+    :ref:`terrain` for details on configuring the terrain grid itself.
+    relevant configuration in place, and returns the current difficulty
+    level. See :ref:`env-config-term-pattern` for the general pattern.
+  - [M] docs/source/installation.rst
+    Excerpt:
+    .. _installation:
+    Installation Guide
+    ==================
+    This guide presents different installation paths so you can
+    choose the one that best fits your use case.
+    .. contents::
+    :local:
+    :depth: 1
+    - **Training**: Linux + NVIDIA GPU (Turing or newer) with driver 580+
+    (or driver 525+ with the ``cu126`` extra, which does not support Blackwell GPUs)
+    - **Evaluation**: Linux, macOS, or Windows (WSL)
+    - **Python**: 3.11 or higher
+    See :ref:`faq` for more details on what is exactly supported.
+    .. grid:: 2
+    :gutter: 2
+    .. grid-item-card:: Method 1 - Use mjlab as a dependency (uv)
+    .. grid-item-card:: Method 2 - Develop / contribute (uv)
+    .. grid-item-card:: Method 3 - Classic pip / venv / conda
+    .. grid-item-card:: Method 4 - Docker / clusters
+    :link: install-docker
+    You are **running in containers or on clusters** and prefer a **Docker-based** setup.
+    Method 1 - Use mjlab as a dependency (uv)
+    your own project and want to use ``mjlab`` as a dependency
+    1. Install uv
+    2. Initialize your project
+    # Create a new package-based project
+    3. Add mjlab dependencies
+    For a complete example of how to structure a project that integrates a custom robot
+    Method 2 - Develop / contribute (uv)
+    Method 3 - Classic pip / venv / conda
+    .. _install-docker:
+    Method 4 - Docker / clusters
+    - Install Docker: `Docker installation guide <https://docs.docker.com/engine/install/>`_.
+    - Install an appropriate NVIDIA driver for your system and the
+    `NVIDIA Container Toolkit <https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html>`_.
+    - Be sure to register the container runtime with Docker and restart,
+    as described in the Docker configuration section of the NVIDIA
+    docker run --rm --runtime=nvidia --gpus all \
+    ./scripts/run_docker.sh uv run demo
+    1. **Check the FAQ**
+    2. **Still stuck?**
+  - [M] docs/source/randomization.rst
+    Excerpt:
+    .. _domain_randomization:
+    Domain Randomization
+    ====================
+    Domain randomization varies physical parameters during training so that policies
+    are robust to modeling errors and real-world variation. This guide shows
+    how to attach randomization terms to an environment using ``EventTermCfg`` and
+    the ``dr`` module.
+    Quick Start
+    from mjlab.managers.scene_entity_config import SceneEntityCfg
+    "asset_cfg": SceneEntityCfg("robot", geom_names=[".*_foot.*"]),
+    "ranges": (0.3, 1.2),
+    automatically tracks the fields that need to be expanded for per-world
+    model). For example, ``dr.geom_friction`` writes to ``sim.model.geom_friction``,
+    :header-rows: 1
+    :widths: 28 18 34 20
+    - MuJoCo field
+    - Description
+    - Notes
+    - ``geom_friction``
+    - Sliding, torsional, and rolling friction coefficients
+    - Default axis: 0 (tangential only)
+    - ``geom_pos``
+    - Position of the geom in the parent body frame
+    - ``geom_quat``
+    - Orientation of the geom frame
+    - Accepts roll/pitch/yaw ranges (radians); composes with default
+    - ``geom_rgba``
+    - Color and transparency (RGBA)
+    - ``geom_size``
+    - Geom-specific size parameters (radius, half-lengths, etc.)
+    - Automatically recomputes ``geom_rbound`` and ``geom_aabb``
+    - ``geom_matid``
+    - Which baked material the geom renders with
+    - Samples uniformly from ``asset_cfg.material_names``
+    :header-rows: 1
+    :widths: 28 18 34 20
+    - MuJoCo field
+    - Description
+    - Notes
+    - ``body_mass``
+    - Mass of the body
+    - ``body_ipos``
+    - Center of mass position relative to the body frame
+    - ``body_pos``
+    - Position of the body frame in the parent frame
+    - ``body_quat``
+    - Orientation of the body frame
+    - Accepts roll/pitch/yaw ranges (radians); composes with default
+    :header-rows: 1
+    :widths: 28 18 34 20
+    - MuJoCo field
+    - Description
+    - Notes
+    - ``dof_damping``
+    - Velocity-proportional damping force (passive)
+    - ``do...
+  - [M] docs/source/research.rst
+    Excerpt:
+    .. _research:
+    Research
+    ========
+    Citing mjlab
+    ------------
+    If you use mjlab in your research, please cite:
+    .. code-block:: bibtex
+    @article{Zakka_mjlab_A_Lightweight_2026,
+    title = {{mjlab: A Lightweight Framework for GPU-Accelerated Robot Learning}},
+    url = {https://arxiv.org/abs/2601.22074},
+    year = {2026}
+    - `HumiMimic: Mimetic Embodiment Transfer of Human-Humanoid Interaction from
+    <https://arxiv.org/abs/2610.36615>`_
+    - `Delay Randomization Widens the Delay Margin of Learned Humanoid Motion Trackers
+    <https://arxiv.org/abs/2610.32277>`_
+    - `SuperMimic: Scaling Humanoid Whole-Body Control with One Differentiable World
+    <https://arxiv.org/abs/2610.28480>`_
+    (`code <https://github.com/HybridRobotics/supermimic>`_)
+    - `Modeling and Understanding Neural Weights of Humanoid Policies with Diffusion
+    <https://arxiv.org/abs/2610.20606>`_
+    - `Contact-UAN: Unsupervised Actuator Networks as a Residual World Model for Humanoid
+    <https://arxiv.org/abs/2610.18991>`_
+    - `MimicX: Policy-in-the-Loop Supervision Refinement for Video-Driven Humanoid Motion
+    <https://arxiv.org/abs/2610.09055>`_
+    - `CoDance: Learning Reactive and Compliant Human-Humanoid Interaction from Video
+    <https://arxiv.org/abs/2610.05324>`_
+    - `Filter-Aware Fine-Tuning for Safe Humanoid Whole-Body Tracking
+    <https://arxiv.org/abs/2610.02341>`_
+    - `NEXUS: Perceptive Whole-Body Control for Terrain-Adaptive Teleoperation
+    <https://arxiv.org/abs/2609.39000>`_
+    - `ForgetMimic: Motion Unlearning for Reinforcement Learning Humanoid Control
+    <https://arxiv.org/abs/2609.28378>`_
+    (`code <https://github.com/Zili1000/ForgetMimic>`_)
+    - `ViBe: Visual Behavior Adaptation for Perceptive Humanoid Whole-Body Control
+    <https://arxiv.org/abs/2609.09918>`_
+    - `Teleopit: A Full-Embodiment Humanoid Teleoperation System
+    <https://arxiv.org/abs/2608.01834>`_
+    (`co...
+  - [M] docs/source/rewards.rst
+    Excerpt:
+    .. _rewards:
+    Rewards
+    =======
+    Rewards are the training signal that shapes policy behavior. Each reward
+    term is a function that returns a per-environment scalar every step. The
+    reward manager computes a weighted sum of all terms and returns it to
+    the training framework.
+    Each term is registered by name with a ``RewardTermCfg`` that carries
+    from mjlab.managers.scene_entity_config import SceneEntityCfg
+    "alive": RewardTermCfg(func=rewards.is_alive, weight=1.0),
+    func=rewards.joint_torques_l2,
+    weight=-1e-4,
+    params={"asset_cfg": SceneEntityCfg("robot")},
+    :header-rows: 1
+    :widths: 28 72
+    - Description
+    - Returns ``1.0`` for environments that have not terminated this
+    - Returns ``1.0`` for environments that terminated due to a
+    * - ``joint_torques_l2``
+    - Sum of squared actuator forces. Penalizes energy-intensive
+    * - ``joint_vel_l2``
+    - Sum of squared joint velocities.
+    * - ``joint_acc_l2``
+    - Sum of squared joint accelerations.
+    * - ``action_rate_l2``
+    - Sum of squared differences between the current and previous
+    * - ``action_acc_l2``
+    - Sum of squared second-order action differences. Penalizes
+    - Penalty for joint positions exceeding the soft limits. Zero
+    - Exponential kernel measuring deviation from the default joint
+    positions: ``exp(-mean(error^2 / std^2))``.
+    - Sum of positive mechanical power consumed by actuators.
+    * - ``flat_orientation_l2``
+    - Sum of squares of the x and y components of the projected
+    When enabled, the reward manager multiplies each term by the environment
+    invariant to simulation frequency: a task running at 50 Hz produces the
+    same expected episode return as the same task at 200 Hz, because each
+    a class. See :ref:`env-config-term-pattern` for the general pattern.
 
 ## v1.6.1
 - README / repo positioning excerpt:
@@ -909,376 +1313,4 @@ uv run play Mjlab-Tracking-Flat-Unitree-G1 --wandb-run-path your-org/mjlab/r...
     * - `pal-robotics/pal_mjlab <https://github.com/pal-robotics/pal_mjlab>`_
     - PAL Robotics robots and tasks.
     - Sim to real RL for in hand cube rotation with the LEAP Hand.
-    - mjlab version of Project-Instinct, a whole-body control toolchain to study Instinct-Level intelligence.
-    * - `lzyang2000/twist2_mjlab <https://github.com/lzyang2000/twist2_mjlab>`_
-    - mjlab port of `TWIST2 <https://arxiv.org/abs/2511.02832>`_.
-    - In-hand cube reorientation on the Wuji Hand with sim-to-real deployment.
-    - Configurable whole-body control — shared MDP with task configs, one policy for many skills.
-  - [M] docs/source/entity/index.rst
-    Excerpt:
-    .. _entity:
-    Entity
-    ======
-    An ``Entity`` represents a physical object in the simulation: a robot, a
-    manipulated object, or a fixed fixture like a table. It is the central
-    abstraction in mjlab's physics layer.
-    A single ``Entity`` class covers all variants (contrast Isaac Lab, which
-    splits this across ``Articulation``, ``RigidObject``, and several other
-    A *fixed-base* entity is welded to the world and has no free joint. A
-    *floating-base* entity has a free joint giving it 6-DOF movement.
-    :header-rows: 1
-    :widths: 30 25 15 15 15
-    - Example
-    - ``is_fixed_base``
-    - ``is_articulated``
-    - ``is_actuated``
-    - Table, wall
-    - True
-    - False
-    - False
-    - Robot arm, door
-    - True
-    - True
-    - True/False
-    - Box, ball, mug
-    - False
-    - False
-    - False
-    - Humanoid, quadruped
-    - False
-    - True
-    - True/False
-    `mocap body <https://mujoco.readthedocs.io/en/stable/modeling.html#mocap-bodies>`_
-    welded to the world origin. The wrapping is transparent, but
-    event config; without one, every fixed-base entity will remain at
-    the origin. See the :ref:`FAQ <faq>` for a full example. Mocap
-    Configuring an entity
-    An actuated robot uses more of the interface:
-    robot_cfg = EntityCfg(
-    pos=(0.0, 0.0, 0.8),
-    joint_pos={".*_hip_.*": 0.5, ".*": 0.0},
-    stiffness={".*": 50.0},
-    damping={".*": 5.0},
-    spec_fn = lambda: mujoco.MjSpec.from_file("robot.xml")
-    return mujoco.MjSpec.from_file(str(ROBOT_XML))
-    `MjSpec edits <https://mujoco.readthedocs.io/en/stable/python.html#spec>`_
-    return the entity to its initial configuration.
-    pos=(0.0, 0.0, 0.8),       # root position
-    rot=(1.0, 0.0, 0.0, 0.0),  # root quaternion (w, x, y, z)
-    ".*": 0.0,              # all joints to zero
-    ".*_hip_.*": 0.5,       # then override hips to 0.5
-    Actuator configuration. Only needed for entities that have actuated
-    ``soft_joint_pos_limit_factor`` (default 1.0) shrinks the joint...
-  - [M] src/mjlab/asset_zoo/robots/i2rt_yam/yam_constants.py
-    Excerpt:
-    YAM constants.
-    Functions: get_spec, get_yam_robot_cfg
-
-## v1.5.3
-- README / repo positioning excerpt:
-![Project banner](https://raw.githubusercontent.com/mujocolab/mjlab/main/docs/source/_static/mjlab-banner.jpg)
-# mjlab
-[![GitHub Actions](https://img.shields.io/github/actions/workflow/status/mujocolab/mjlab/ci.yml?branch=main)](https://github.com/mujocolab/mjlab/actions/workflows/ci.yml?query=branch%3Amain)
-[![Documentation](https://github.com/mujocolab/mjlab/actions/workflows/docs.yml/badge.svg)](https://mujocolab.github.io/mjlab/)
-[![License](https://img.shields.io/github/license/mujocolab/mjlab)](https://github.com/mujocolab/mjlab/blob/main/LICENSE)
-[![MuJoCo Warp](https://img.shields.io/badge/MuJoCo_Warp-3.10.0.2-blue)](https://github.com/google-deepmind/mujoco_warp/releases/tag/v3.10.0.2)
-[![Nightly Benchmarks](https://img.shields.io/badge/Nightly-Benchmarks-blue)](https://mujocolab.github.io/mjlab/nightly/)
-[![PyPI](https://img.shields.io/pypi/v/mjlab)](https://pypi.org/project/mjlab/)
-## Getting Started
-mjlab requires an NVIDIA GPU for training. macOS is supported for evaluation only.
-For alternative installation methods (PyPI, Docker), see the [Installation Guide](https://mujocolab.github.io/mjlab/main/source/installation.html).
-## Training Examples
-### 1. Velocity Tracking
-Train a Unitree G1 humanoid to follow velocity commands on flat terrain:
-uv run train Mjlab-Velocity-Flat-Unitree-G1 --env.scene.num-envs 4096
-**Multi-GPU Training:** Scale to multiple GPUs using `--gpu-ids`:
-uv run train Mjlab-Velocity-Flat-Unitree-G1 \
---gpu-ids "[0, 1]" \
---env.scene.num-envs 4096
-uv run play Mjlab-Velocity-Flat-Unitree-G1 --wandb-run-path your-org/mjlab/run-id
-### 2. Motion Imitation
-uv run train Mjlab-Tracking-Flat-Unitree-G1 --registry-name your-org/motions/motion-name --env.scene.num-envs 4096
-uv run play Mjlab-Tracking-Flat-Unitree-G1 --wandb-run-path your-org/mjl...
-- High-signal repository paths at this tag:
-  - README.md
-  - docs/conf.py
-  - docs/index.rst
-  - scripts/cloud/README.md
-  - scripts/benchmarks/README.md
-  - docs/source/faq.rst
-  - docs/source/scene.rst
-  - docs/source/events.rst
-  - docs/source/actions.rst
-  - docs/source/metrics.rst
-  - docs/source/rewards.rst
-  - docs/source/terrain.rst
-- Changed high-signal files against previous included release:
-  - [M] docs/source/changelog.rst
-    Excerpt:
-    =========
-    Changelog
-    =========
-    Upcoming version (not yet released)
-    -----------------------------------
-    Added
-    ^^^^^
-    Changed
-    Version 1.5.3 (July 22, 2026)
-    - The Viser reward bar panel's term cap is now configurable via
-    ``ViewerConfig.reward_bar_max_terms``, so environments with more than 20
-    reward terms can show them all. Defaults to 20, preserving previous behavior.
-    :issue:`1079`
-    - Bumped ``pillow`` (12.3.0), ``onnx`` (1.22.0), and ``soupsieve`` (2.9.1) in the
-    - Fixed raycast sensor debug visualization and observations lagging one step
-    per-step motion instead of vertical. :issue:`998`
-    - Restored ONNX uploads and W&B run metadata for velocity and manipulation
-    training when using RSL-RL's current ``WandbLogWriter`` logger name.
-    - The Viser reward bar panel no longer *silently* drops reward terms beyond
-    environments with more than 20 reward terms had the overflow disappear from
-    the bar panel with no indication. :issue:`1079`
-    - Fixed the ``terrain_levels_vel`` curriculum promoting every env from level 0
-    to level 1 on the initial reset, ignoring ``max_init_terrain_level=0``. Before
-    the first step the robot sits at its spawn pose rather than a walked-to
-    that first reset. :issue:`1094`
-    - Fixed the velocity task's actor ``joint_pos`` observation not being biased by
-    See `discussion #1065 <https://github.com/mujocolab/mjlab/discussions/1065>`_.
-    - Hardened ``fit_terrain_normal`` against non-finite raycast hits. A single env
-    :issue:`912`
-    - Enabled ``obs_normalization`` on the Go1 velocity actor and critic to match
-    ``normal expects all elements of std >= 0.0`` crash. Note that Go1 velocity
-    longer load; retrain from scratch. :issue:`870` :issue:`1044` :issue:`1053`
-    - Fixed ``ContactSensor`` air-time tracking accumulating float32 sim-clock
-    The exact float64 substep ``dt`` is now accu...
-  - [M] src/mjlab/viewer/viewer_config.py
-    Excerpt:
-    The frame in which the camera position and target are defined.
-    Classes: ViewerConfig
-  - [M] src/mjlab/tasks/velocity/config/go1/rl_cfg.py
-    Excerpt:
-    RL configuration for Unitree Go1 velocity task.
-    Functions: unitree_go1_ppo_runner_cfg
-
-## v1.5.2
-- README / repo positioning excerpt:
-![Project banner](https://raw.githubusercontent.com/mujocolab/mjlab/main/docs/source/_static/mjlab-banner.jpg)
-# mjlab
-[![GitHub Actions](https://img.shields.io/github/actions/workflow/status/mujocolab/mjlab/ci.yml?branch=main)](https://github.com/mujocolab/mjlab/actions/workflows/ci.yml?query=branch%3Amain)
-[![Documentation](https://github.com/mujocolab/mjlab/actions/workflows/docs.yml/badge.svg)](https://mujocolab.github.io/mjlab/)
-[![License](https://img.shields.io/github/license/mujocolab/mjlab)](https://github.com/mujocolab/mjlab/blob/main/LICENSE)
-[![MuJoCo Warp](https://img.shields.io/badge/MuJoCo_Warp-3.10.0.2-blue)](https://github.com/google-deepmind/mujoco_warp/releases/tag/v3.10.0.2)
-[![Nightly Benchmarks](https://img.shields.io/badge/Nightly-Benchmarks-blue)](https://mujocolab.github.io/mjlab/nightly/)
-[![PyPI](https://img.shields.io/pypi/v/mjlab)](https://pypi.org/project/mjlab/)
-## Getting Started
-mjlab requires an NVIDIA GPU for training. macOS is supported for evaluation only.
-For alternative installation methods (PyPI, Docker), see the [Installation Guide](https://mujocolab.github.io/mjlab/main/source/installation.html).
-## Training Examples
-### 1. Velocity Tracking
-Train a Unitree G1 humanoid to follow velocity commands on flat terrain:
-uv run train Mjlab-Velocity-Flat-Unitree-G1 --env.scene.num-envs 4096
-**Multi-GPU Training:** Scale to multiple GPUs using `--gpu-ids`:
-uv run train Mjlab-Velocity-Flat-Unitree-G1 \
---gpu-ids "[0, 1]" \
---env.scene.num-envs 4096
-uv run play Mjlab-Velocity-Flat-Unitree-G1 --wandb-run-path your-org/mjlab/run-id
-### 2. Motion Imitation
-uv run train Mjlab-Tracking-Flat-Unitree-G1 --registry-name your-org/motions/motion-name --env.scene.num-envs 4096
-uv run play Mjlab-Tracking-Flat-Unitree-G1 --wandb-run-path your-org/mjl...
-- High-signal repository paths at this tag:
-  - README.md
-  - docs/conf.py
-  - docs/index.rst
-  - scripts/cloud/README.md
-  - scripts/benchmarks/README.md
-  - docs/source/faq.rst
-  - docs/source/scene.rst
-  - docs/source/events.rst
-  - docs/source/actions.rst
-  - docs/source/metrics.rst
-  - docs/source/rewards.rst
-  - docs/source/terrain.rst
-- Changed high-signal files against previous included release:
-  - [M] docs/source/changelog.rst
-    Excerpt:
-    =========
-    Changelog
-    =========
-    Upcoming version (not yet released)
-    -----------------------------------
-    Added
-    ^^^^^
-    Changed
-    Version 1.5.2 (July 17, 2026)
-    - Fixed CUDA illegal memory accesses when domain randomization triggers
-    ``set_const`` with multiple environments. ``actuator_acc0`` is now expanded
-    - Fixed ``MaterialCfg.reflectance`` being ignored when building the MuJoCo
-    Version 1.5.1 (July 15, 2026)
-    - Added ``MeshCfg``, a spec editor that matches mesh assets by name and edits
-    - Added ``SimulationCfg.broadphase`` and ``SimulationCfg.broadphase_filter``
-    to configure MuJoCo Warp's broadphase collision algorithm and
-    - Enabled skybox rendering for camera sensors. Contribution by @bd-pmorais.
-    - Bumped the minimum ``mujoco-warp`` to 3.10.0.2, which fixes ``qfrc_constraint``
-    being populated incorrectly across vectorized environments (:issue:`1086`).
-    Earlier 3.10.0.x releases are no longer supported.
-    - Command delay on fusable actuators (ideal PD, DC motor) now applies one shared
-    lag per environment across all fused actuators sharing a delay config, matching
-    (:issue:`1035`).
-    - Fixed ``TerrainGenerator`` overwriting custom geom names set by sub-terrain
-    - Fixed ``TorchArray`` not expanding world-shared model fields to ``nworld``
-    with mujoco_warp 3.10.0.2, which allocates them as real size-1 arrays
-    instead of stride-0 broadcast views. Multi-env indexing of fields like
-    ``soft_joint_pos_limits`` raised ``IndexError`` during resets (:issue:`1093`).
-    - Fixed ``mdp.bad_orientation`` returning NaN when float32 rounding in
-    outside ``[-1, 1]``, making ``torch.acos`` return NaN and silently
-    suppressing the termination for flipped robots. The argument is now clamped
-    to ``[-1, 1]``.
-    - Fixed a crash when using command delay on ideal PD (or other custom)
-    config into a single gather, delay,...
-  - [M] docs/source/randomization.rst
-    Excerpt:
-    .. _domain_randomization:
-    Domain Randomization
-    ====================
-    Domain randomization varies physical parameters during training so that policies
-    are robust to modeling errors and real-world variation. This guide shows
-    how to attach randomization terms to an environment using ``EventTermCfg`` and
-    the ``dr`` module.
-    Quick Start
-    from mjlab.managers.scene_entity_config import SceneEntityCfg
-    "asset_cfg": SceneEntityCfg("robot", geom_names=[".*_foot.*"]),
-    "ranges": (0.3, 1.2),
-    automatically tracks the fields that need to be expanded for per-world
-    model). For example, ``dr.geom_friction`` writes to ``sim.model.geom_friction``,
-    :header-rows: 1
-    :widths: 28 18 34 20
-    - MuJoCo field
-    - Description
-    - Notes
-    - ``geom_friction``
-    - Sliding, torsional, and rolling friction coefficients
-    - Default axis: 0 (tangential only)
-    - ``geom_pos``
-    - Position of the geom in the parent body frame
-    - ``geom_quat``
-    - Orientation of the geom frame
-    - Accepts roll/pitch/yaw ranges (radians); composes with default
-    - ``geom_rgba``
-    - Color and transparency (RGBA)
-    - ``geom_size``
-    - Geom-specific size parameters (radius, half-lengths, etc.)
-    - Automatically recomputes ``geom_rbound`` and ``geom_aabb``
-    - ``geom_matid``
-    - Which baked material the geom renders with
-    - Samples uniformly from ``asset_cfg.material_names``
-    :header-rows: 1
-    :widths: 28 18 34 20
-    - MuJoCo field
-    - Description
-    - Notes
-    - ``body_mass``
-    - Mass of the body
-    - Triggers ``set_const`` recomputation
-    - ``body_ipos``
-    - Center of mass position relative to the body frame
-    - Triggers ``set_const``
-    - ``body_pos``
-    - Position of the body frame in the parent frame
-    - Triggers ``set_const_0``
-    - ``body_quat``
-    - Orientation of the body frame
-    - Accepts roll/pitch/yaw ranges (radians); composes with default;
-    triggers ``set_const_0``
-    :header-rows: 1
-    :widths: 28 1...
-  - [M] src/mjlab/utils/spec_config.py
-    Excerpt:
-    Base class for all MuJoCo spec configurations.
-    Classes: SpecCfg, TextureCfg, MaterialCfg, MeshCfg, CollisionCfg, LightCfg, CameraCfg
-
-## v1.5.1
-- README / repo positioning excerpt:
-![Project banner](https://raw.githubusercontent.com/mujocolab/mjlab/main/docs/source/_static/mjlab-banner.jpg)
-# mjlab
-[![GitHub Actions](https://img.shields.io/github/actions/workflow/status/mujocolab/mjlab/ci.yml?branch=main)](https://github.com/mujocolab/mjlab/actions/workflows/ci.yml?query=branch%3Amain)
-[![Documentation](https://github.com/mujocolab/mjlab/actions/workflows/docs.yml/badge.svg)](https://mujocolab.github.io/mjlab/)
-[![License](https://img.shields.io/github/license/mujocolab/mjlab)](https://github.com/mujocolab/mjlab/blob/main/LICENSE)
-[![MuJoCo Warp](https://img.shields.io/badge/MuJoCo_Warp-3.10.0.2-blue)](https://github.com/google-deepmind/mujoco_warp/releases/tag/v3.10.0.2)
-[![Nightly Benchmarks](https://img.shields.io/badge/Nightly-Benchmarks-blue)](https://mujocolab.github.io/mjlab/nightly/)
-[![PyPI](https://img.shields.io/pypi/v/mjlab)](https://pypi.org/project/mjlab/)
-## Getting Started
-mjlab requires an NVIDIA GPU for training. macOS is supported for evaluation only.
-For alternative installation methods (PyPI, Docker), see the [Installation Guide](https://mujocolab.github.io/mjlab/main/source/installation.html).
-## Training Examples
-### 1. Velocity Tracking
-Train a Unitree G1 humanoid to follow velocity commands on flat terrain:
-uv run train Mjlab-Velocity-Flat-Unitree-G1 --env.scene.num-envs 4096
-**Multi-GPU Training:** Scale to multiple GPUs using `--gpu-ids`:
-uv run train Mjlab-Velocity-Flat-Unitree-G1 \
---gpu-ids "[0, 1]" \
---env.scene.num-envs 4096
-uv run play Mjlab-Velocity-Flat-Unitree-G1 --wandb-run-path your-org/mjlab/run-id
-### 2. Motion Imitation
-uv run train Mjlab-Tracking-Flat-Unitree-G1 --registry-name your-org/motions/motion-name --env.scene.num-envs 4096
-uv run play Mjlab-Tracking-Flat-Unitree-G1 --wandb-run-path your-org/mjl...
-- High-signal repository paths at this tag:
-  - README.md
-  - docs/conf.py
-  - docs/index.rst
-  - scripts/cloud/README.md
-  - scripts/benchmarks/README.md
-  - docs/source/faq.rst
-  - docs/source/scene.rst
-  - docs/source/events.rst
-  - docs/source/actions.rst
-  - docs/source/metrics.rst
-  - docs/source/rewards.rst
-  - docs/source/terrain.rst
-- Changed high-signal files against previous included release:
-  - [M] README.md
-    Excerpt:
-    ![Project banner](https://raw.githubusercontent.com/mujocolab/mjlab/main/docs/source/_static/mjlab-banner.jpg)
-    # mjlab
-    [![GitHub Actions](https://img.shields.io/github/actions/workflow/status/mujocolab/mjlab/ci.yml?branch=main)](https://github.com/mujocolab/mjlab/actions/workflows/ci.yml?query=branch%3Amain)
-    [![Documentation](https://github.com/mujocolab/mjlab/actions/workflows/docs.yml/badge.svg)](https://mujocolab.github.io/mjlab/)
-    [![License](https://img.shields.io/github/license/mujocolab/mjlab)](https://github.com/mujocolab/mjlab/blob/main/LICENSE)
-    [![MuJoCo Warp](https://img.shields.io/badge/MuJoCo_Warp-3.10.0.2-blue)](https://github.com/google-deepmind/mujoco_warp/releases/tag/v3.10.0.2)
-    [![Nightly Benchmarks](https://img.shields.io/badge/Nightly-Benchmarks-blue)](https://mujocolab.github.io/mjlab/nightly/)
-    [![PyPI](https://img.shields.io/pypi/v/mjlab)](https://pypi.org/project/mjlab/)
-    ## Getting Started
-    mjlab requires an NVIDIA GPU for training. macOS is supported for evaluation only.
-    For alternative installation methods (PyPI, Docker), see the [Installation Guide](https://mujocolab.github.io/mjlab/main/source/installation.html).
-    ## Training Examples
-    ### 1. Velocity Tracking
-    Train a Unitree G1 humanoid to follow velocity commands on flat terrain:
-    uv run train Mjlab-Velocity-Flat-Unitree-G1 --env.scene.num-envs 4096
-    **Multi-GPU Training:** Scale to multiple GPUs using `--gpu-ids`:
-    uv run train Mjlab-Velocity-Flat-Unitree-G1 \
-    --gpu-ids "[0, 1]" \
-    --env.scene.num-envs 4096
-    uv run play Mjlab-Velocity-Flat-Unitree-G1 --wandb-run-path your-org/mjlab/run-id
-    ### 2. Motion Imitation
-    uv run train Mjlab-Tracking-Flat-Unitree-G1 --registry-name your-org/motions/motion-name --env.scene.num-envs 4096
-    uv run play Mjlab-Tracking-Flat-Unitree-G1 --wandb-run-path your-org/mjl...
-  - [M] docs/source/changelog.rst
-    Excerpt:
-    =========
-    Changelog
-    =========
-    Upcoming version (not yet released)
-    -----------------------------------
-    Added
-    ^^^^^
-    Changed
-    Version 1.5.1 (July 15, 2026)
-    - Added ``MeshCfg``, a spec editor that matches mesh assets by name and edits
-    - Added ``SimulationCfg.broadphase`` and ``SimulationCfg.broadphase_filter``
-    to configure MuJoCo Warp's broadphase collision algorithm and
-    - Enabled skybox rendering for camera sensors.
-    - Bumped the minimum ``mujoco-warp`` to 3.10.0.2, which fixes ``qfrc_constraint``
-    being populated incorrectly across vectorized environments (:issue:`1086`).
-    Earlier 3.10.0.x releases are no longer supported.
-    - Command delay on fusable actuators (ideal PD, DC motor) now applies one shared
-    lag per environment across all fused actuators sharing a delay config, matching
-    (:issue:`1035`).
-    - Fixed ``TerrainGenerator`` overwriting custom geom names set by sub-terrain
-    - Fixed ``TorchArray`` not expanding world-shared model fields to ``nworld``
-    with mujoco_warp 3.10.0.2, which allocates them as real size-1 array...
+    - mjlab ver...
