@@ -9,8 +9,8 @@
 - 预发布版数量: 0
 - 外链文档覆盖版本数: 16
 - compare 摘要覆盖版本数: 16
-- 最新版本: 4.0.1 (2026-11-11 23:47:30 CST)
-- 最早纳入统计版本: 3.4.0 (2025-12-06 07:17:44 CST)
+- 最新版本: 4.1.0 (2026-12-02 00:22:28 CST)
+- 最早纳入统计版本: 3.5.0 (2026-02-13 09:20:28 CST)
 
 ## 分析策略决策
 - 请求模式: `auto`
@@ -23,6 +23,7 @@
   - 因此主脚本保持 L1，避免在主流程里默认引入额外源码分析成本。
 
 ## Release 时间线
+- 2026-12-02 00:22:28 CST | 4.1.0 | 正式版
 - 2026-11-11 23:47:30 CST | 4.0.1 | 正式版
 - 2026-11-06 23:39:53 CST | 4.0.0 | 正式版
 - 2026-10-23 05:45:20 CST | 3.17.0 | 正式版
@@ -39,9 +40,144 @@
 - 2026-04-14 21:03:47 CST | 3.7.0 | 正式版
 - 2026-03-11 09:53:34 CST | 3.6.0 | 正式版
 - 2026-02-13 09:20:28 CST | 3.5.0 | 正式版
-- 2025-12-06 07:17:44 CST | 3.4.0 | 正式版
 
 ## 证据附录
+
+### 4.1.0
+- 标题: 4.1.0
+- 类型: 正式版
+- 发布时间: 2026-12-02 00:22:28 CST
+- 链接: https://github.com/google-deepmind/mujoco/releases/tag/4.1.0
+- GitHub release body:
+# Version 4.1.0 (December 1, 2026)
+
+## Significant new features
+
+1. Substantially improved CPU stepping performance in both double and single precision, averaging ~1.4x faster on x86-64
+   and ARM64 across our benchmark suite, including ~1.3x (~1.6x ARM64) on Unitree G1 with hands, ~2.1x on ALOHA, and
+   ~2.2x (~2.5x ARM64) on Shadow Hand. Continuous CPU performance across commits can be tracked at
+   [mjbench](https://mjbench.pages.dev/) (maintained by [@kevinzakka](https://github.com/kevinzakka)):
+
+   - **Portable SIMD infrastructure and vectorized kernels:** Added a 4-wide SIMD layer (`mjtNum4` in
+     `engine_simd.h`; [`6a6595c`](https://github.com/google-deepmind/mujoco/commit/6a6595c), [`d4c37d5`](https://github.com/google-deepmind/mujoco/commit/d4c37d5)) supporting AVX/FMA, ARM NEON, WebAssembly SIMD128, and a
+     scalar fallback across both double and single precision (`mjUSESINGLE`, [`298d367`](https://github.com/google-deepmind/mujoco/commit/298d367)), replacing the legacy
+     double-precision AVX-only BLAS header ([`e603d5f`](https://github.com/google-deepmind/mujoco/commit/e603d5f)). Vectorized hot kernels across dense and sparse linear
+     algebra ([`c4b0610`](https://github.com/google-deepmind/mujoco/commit/c4b0610), [`17cb305`](https://github.com/google-deepmind/mujoco/commit/17cb305), [`6f5bbec`](https://github.com/google-deepmind/mujoco/commit/6f5bbec), [`596c94b`](https://github.com/google-deepmind/mujoco/commit/596c94b), [`90c2ad5`](https://github.com/google-deepmind/mujoco/commit/90c2ad5)), the primal
+     solver and constraint regularization ([`6c9e627`](https://github.com/google-deepmind/mujoco/commit/6c9e627), [`9995525`](https://github.com/google-deepmind/mujoco/commit/9995525), [`ec0384c`](https://github.com/google-deepmind/mujoco/commit/e...
+- 外链文档摘录:
+  - https://mujoco.readthedocs.io/en/stable/XMLreference.html#tendon-spatial
+    XML Reference - MuJoCo DocumentationSkip to content
+    - XML Reference
+    - API Reference
+    - Python Plugins
+    - C++
+    - Python
+    - API
+    - OpenUSD
+    - File Format Plugin
+    - Changelog
+    This chapter is the reference manual for the MJCF modeling language used in MuJoCo.
+    The dropdown below summarizes the XML elements and their attributes in MJCF. All information in MJCF is entered through
+    An array of N integers. If N is omitted it equals 1.
+    An array of N real-valued numbers. If N is omitted it equals 1.
+    In addition to having a data type, attributes can be required or optional. Optional attributes can have internal
+    This state is different from any valid setting that can be entered in the XML. This mechanism enables the compiler to
+    appropriate action. Some attributes have internal defaults (usually 0) which are not actually allowed by the
+    compiler. When such attributes become relevant in a given context, they must be set to allowed values.
+    MuJoCo does not fix a system of units, seeUnits are unspecified. The table below gives the physical dimension of every
+    ball joints are read in the unit set bycompiler/angle. Other angles are radians,
+    for slide joints and spatial tendons. The coordinate of afixed tendoniscoeftimes the coordinates of its joints.
+    The generalized force conjugate to\(Q\), of dimension\(M\,L^2\,T^{-2}\,Q^{-1}\): a torque when\(Q\)is an angle, a force when it is a length.
+    element, for example the outputs selected by a sensor’sdata;othermarks quantities not expressible in these
+    \(1,\ 1,\ L,\ 1,\ 1\)
+    \(1,\ 1,\ L,\ L,\ L\)
+    \(1,\ 1,\ 1,\ A\)
+    \(1,\ 1,\ Q,\ 1,\ 1\)
+    \(L\,T^{-1},\ L\,T^{-1},\ L\,T^{-1},\ A\,T^{-1},\ A\,T^{-1},\ A\,T^{-1}\)
+    \(L,\ L,\ L,\ 1,\ 1,\ 1,\ 1\)
+    \(F\,Q^{-1},\ F\,T\,Q^{-1},\ F,\ F,\ Q\,T^{-1}\)
+    The schema is also emitted as anXML Schema(XSD) document, generated from the
+    same source of truth and checked in assrc/xml/generated/mjcf.xsd.
+    To enable this in VS Code, install the Red HatXML extension(or the same extension fromOpen VSXin forks such as Cursor and VSCodium) and reference
+    <mujocoxmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/google-deepmind/mujoco/refs/heads/main/src/xml/generated/mjcf.xsd">
+    that the compiler rejects. Constraints that XSD 1.0 cannot express – child cardinality and presence constraints
+    In the remainder of this chapter we describe all valid MJCF elements and their attributes. Some elements can be used in
+    prefix in the documentation below.
+    These elements are not strictly part of the low-level MJCF format definition, but rather instruct the compiler to
+    saving the XML; the exception isframe, which is preserved. There are currently five meta-elements in
+    schema, but serve to procedurally generate other MJCF elements.
+    (underworldbody). At compile time the transformation is accumulated into the frame’s direct children;
+    offsets, adding namespace suffixes to avoid name collisions. Appended suffix strings are integers in the
+    replicating 200 times, suffixes will be
+    follow the layout of the compiled model. If the enclosed tree containsattachelements, the
+    keyframes of the attached model are added once, namespaced by theattachelement only, and set the state of the
+    The namespace separator. This optional string is prepended to the namespace suffix string. Note that for nested
+    replicate elements, the innermost namespace suffixes are appended first.
+    <mujoco><worldbody><replicatecount="2"offset="0 1 0"euler="90 0 0"><replicatecount="2"sep="-"offset="1 0 0"euler="0 90 0"><geomname="Alice"size=".1"/></replicate></replicate></worldbody><sensor><accelerometername="Bob"site="Alice"/></sensor></mujoco>
+  - https://mujoco.readthedocs.io/en/stable/XMLreference.html#spatial-geom
+    XML Reference - MuJoCo DocumentationSkip to content
+    - XML Reference
+    - API Reference
+    - Python Plugins
+    - C++
+    - Python
+    - API
+    - OpenUSD
+    - File Format Plugin
+    - Changelog
+    This chapter is the reference manual for the MJCF modeling language used in MuJoCo.
+    The dropdown below summarizes the XML elements and their attributes in MJCF. All information in MJCF is entered through
+    An array of N integers. If N is omitted it equals 1.
+    An array of N real-valued numbers. If N is omitted it equals 1.
+    In addition to having a data type, attributes can be required or optional. Optional attributes can have internal
+    This state is different from any valid setting that can be entered in the XML. This mechanism enables the compiler to
+    appropriate action. Some attributes have internal defaults (usually 0) which are not actually allowed by the
+    compiler. When such attributes become relevant in a given context, they must be set to allowed values.
+    MuJoCo does not fix a system of units, seeUnits are unspecified. The table below gives the physical dimension of every
+    ball joints are read in the unit set bycompiler/angle. Other angles are radians,
+    for slide joints and spatial tendons. The coordinate of afixed tendoniscoeftimes the coordinates of its joints.
+    The generalized force conjugate to\(Q\), of dimension\(M\,L^2\,T^{-2}\,Q^{-1}\): a torque when\(Q\)is an angle, a force when it is a length.
+    element, for example the outputs selected by a sensor’sdata;othermarks quantities not expressible in these
+    \(1,\ 1,\ L,\ 1,\ 1\)
+    \(1,\ 1,\ L,\ L,\ L\)
+    \(1,\ 1,\ 1,\ A\)
+    \(1,\ 1,\ Q,\ 1,\ 1\)
+    \(L\,T^{-1},\ L\,T^{-1},\ L\,T^{-1},\ A\,T^{-1},\ A\,T^{-1},\ A\,T^{-1}\)
+    \(L,\ L,\ L,\ 1,\ 1,\ 1,\ 1\)
+    \(F\,Q^{-1},\ F\,T\,Q^{-1},\ F,\ F,\ Q\,T^{-1}\)
+    The schema is also emitted as anXML Schema(XSD) document, generated from the
+    same source of truth and checked in assrc/xml/generated/mjcf.xsd.
+    To enable this in VS Code, install the Red HatXML extension(or the same extension fromOpen VSXin forks such as Cursor and VSCodium) and reference
+    <mujocoxmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/google-deepmind/mujoco/refs/heads/main/src/xml/generated/mjcf.xsd">
+    that the compiler rejects. Constraints that XSD 1.0 cannot express – child cardinality and presence constraints
+    In the remainder of this chapter we describe all valid MJCF elements and their attributes. Some elements can be used in
+    prefix in the documentation below.
+    These elements are not strictly part of the low-level MJCF format definition, but rather instruct the compiler to
+    saving the XML; the exception isframe, which is preserved. There are currently five meta-elements in
+    schema, but serve to procedurally generate other MJCF elements.
+    (underworldbody). At compile time the transformation is accumulated into the frame’s direct children;
+    offsets, adding namespace suffixes to avoid name collisions. Appended suffix strings are integers in the
+    replicating 200 times, suffixes will be
+    follow the layout of the compiled model. If the enclosed tree containsattachelements, the
+    keyframes of the attached model are added once, namespaced by theattachelement only, and set the state of the
+    The namespace separator. This optional string is prepended to the namespace suffix string. Note that for nested
+    replicate elements, the innermost namespace suffixes are appended first.
+    <mujoco><worldbody><replicatecount="2"offset="0 1 0"euler="90 0 0"><replicatecount="2"sep="-"offset="1 0 0"euler="0 90 0"><geomname="Alice"size=".1"/></replicate></replicate></worldbody><sensor><accelerometername="Bob"site="Alice"/></sensor></mujoco>
+- Compare 摘要: 4.0.1 -> 4.1.0
+  - commits: 301
+  - files changed: 300+ returned files (GitHub compare API file list cap)
+  - additions: 13363
+  - deletions: 3413
+  - top directories: .github, BUILD.bazel, CMakeLists.txt, MODULE.bazel, README.md, cmake
+  - representative files:
+    - mjx/mujoco/mjx/third_party/mujoco_warp/_src/collision_flex.py (modified, +1283/-1135)
+    - doc/skills/deformables/scripts/benchmark_flex.py (added, +1956/-0)
+    - mjx/mujoco/mjx/third_party/mujoco_warp/_src/constraint.py (modified, +1062/-682)
+    - mjx/mujoco/mjx/_src/smooth_test.py (modified, +902/-0)
+    - mjx/mujoco/mjx/third_party/mujoco_warp/_src/collision_primitive_core.py (modified, +438/-435)
+    - doc/skills/deformables/scripts/skill_claims_test.py (added, +601/-0)
+    - doc/skills/deformables/references/benchmarks.md (added, +542/-0)
+    - doc/skills/deformables/SKILL.md (added, +517/-0)
 
 ### 4.0.1
 - 标题: 4.0.1
@@ -102,11 +238,10 @@
     typedefenummjtJoint{// type of degree of freedommjJNT_FREE=0,// global position and orientation (quat)       (7)mjJNT_BALL,// orientation (quat) relative to parent        (4)mjJNT_SLIDE,// sliding distance along body-fixed axis       (1)mjJNT_HINGE// rotation angle (rad) around body-fixed axis  (1)}mjtJoint;
     Geometric types supported by MuJoCo. The first group are “official” geom types that can be used in the model. The
     second group are geom types that cannot be used in the model but are used by the visualizer to add decorative
-    typedefenummjtGeom{// type of geometric shape// regular geom typesmjGEOM_PLANE=0,// planemjGEOM_HFIELD,// height fieldmjGEOM_SPHERE,// spheremjGEOM_CAPSULE,// capsulemjGEOM_ELLIPSOID,// ellipsoidmjGEOM_CYLINDER,// cylindermjGEOM_BOX,// boxmjGEOM_MESH,// meshmjGEOM_SDF,// signed distance fieldmjNGEOMTYPES,// number of regular geom types// rendering-only geom types: not used in mjModel, not counted in mjNGEOMTYPESmjGEOM_ARROW=100,// arrowmjGEOM_ARROW1,// arrow without wedgesmjGEOM_ARROW2,// arrow in both directionsmjGEOM_LINE,// linemjGEOM_LINEBOX,// box with line edgesmjGEOM_FLEX,// flexmjGEOM_SKIN,// skinmjGEOM_LABEL,// text labelmjGEOM_TRIANGLE,// trianglemjGEOM_NONE=1001// missing geom type}mjtGeom;
-    typedefenummjtProjection{// type of camera projectionmjPROJ_PERSPECTIVE=0,// perspectivemjPROJ_ORTHOGRAPHIC// orthographic}mjtProjection;
+    typedefenummjtGeom{// type of geometric shape// regular geom typesmjGEOM_PLANE=0,// planemjGEOM_HFIELD,// height fieldmjGEOM_SPHERE,// spheremjGEOM_CAPSULE,// capsulemjGEOM_ELLIPSOID,// ellipsoidmjGEOM_CYLINDER,// cylindermjGEOM_BOX,// boxmjGEOM_MESH,// meshmjGEOM_SDF,// signed distance fieldmjNGEOMTYPES,// number of regular geom types// rendering-only geom types: not used in mjModel, not counted in mjNGEOMTYPESmjGEOM_ARROW=100,// arrowmjGEOM_ARROW1,// arrow without wedgesmjGEOM_ARROW2,// arrow in both directionsmjGEOM_LINE,// linemjGEOM_LINEBOX,// box with line edgesmjGEOM_FLEX,// flexmjGEOM_SKIN,// skinmjGEOM_LABEL,// text labelmjGEOM_TRIANGLE,// trianglemjGEOM_DISC,// disc or annulus (outer, inner radius)mjGEOM_NONE=1001// missing geom type}mjtGeom;
+    typedefenummjtProjection{// type of camera projectionmjPROJ_PERSPECTIVE=0,// perspectivemjPROJ_ORTHOGRAPHIC,// orthographicmjPROJ_FISHEYE// fisheye (Kannala-Brandt)}mjtProjection;
     typedefenummjtCamLight{// tracking mode for camera and lightmjCAMLIGHT_FIXED=0,// pos and rot fixed in bodymjCAMLIGHT_TRACK,// pos tracks body, rot fixed in globalmjCAMLIGHT_TRACKCOM,// pos tracks subtree com, rot fixed in bodymjCAMLIGHT_TARGETBODY,// pos fixed in body, rot tracks target bodymjCAMLIGHT_TARGETBODYCOM// pos fixed in body, rot tracks target subtree com}mjtCamLight;
-    typedefenummjtLightType{// type of lightmjLIGHT_SPOT=0,// spotmjLIGHT_DIRECTIONAL,// directionalmjLIGHT_POINT,// pointmjLIGHT_IMAGE,// image-based}mjtLightType;
-    typedefenummjtTexture{// type of tex...
+    typedefenummjtLightType{// type of lightmjLIGHT_SPOT=0,// spotmjLIGHT_DIRECTIONAL,// directionalmjLIGHT...
 - Compare 摘要: 4.0.0 -> 4.0.1
   - commits: 47
   - files changed: 193
@@ -502,11 +637,10 @@
     typedefenummjtJoint{// type of degree of freedommjJNT_FREE=0,// global position and orientation (quat)       (7)mjJNT_BALL,// orientation (quat) relative to parent        (4)mjJNT_SLIDE,// sliding distance along body-fixed axis       (1)mjJNT_HINGE// rotation angle (rad) around body-fixed axis  (1)}mjtJoint;
     Geometric types supported by MuJoCo. The first group are “official” geom types that can be used in the model. The
     second group are geom types that cannot be used in the model but are used by the visualizer to add decorative
-    typedefenummjtGeom{// type of geometric shape// regular geom typesmjGEOM_PLANE=0,// planemjGEOM_HFIELD,// height fieldmjGEOM_SPHERE,// spheremjGEOM_CAPSULE,// capsulemjGEOM_ELLIPSOID,// ellipsoidmjGEOM_CYLINDER,// cylindermjGEOM_BOX,// boxmjGEOM_MESH,// meshmjGEOM_SDF,// signed distance fieldmjNGEOMTYPES,// number of regular geom types// rendering-only geom types: not used in mjModel, not counted in mjNGEOMTYPESmjGEOM_ARROW=100,// arrowmjGEOM_ARROW1,// arrow without wedgesmjGEOM_ARROW2,// arrow in both directionsmjGEOM_LINE,// linemjGEOM_LINEBOX,// box with line edgesmjGEOM_FLEX,// flexmjGEOM_SKIN,// skinmjGEOM_LABEL,// text labelmjGEOM_TRIANGLE,// trianglemjGEOM_NONE=1001// missing geom type}mjtGeom;
-    typedefenummjtProjection{// type of camera projectionmjPROJ_PERSPECTIVE=0,// perspectivemjPROJ_ORTHOGRAPHIC// orthographic}mjtProjection;
+    typedefenummjtGeom{// type of geometric shape// regular geom typesmjGEOM_PLANE=0,// planemjGEOM_HFIELD,// height fieldmjGEOM_SPHERE,// spheremjGEOM_CAPSULE,// capsulemjGEOM_ELLIPSOID,// ellipsoidmjGEOM_CYLINDER,// cylindermjGEOM_BOX,// boxmjGEOM_MESH,// meshmjGEOM_SDF,// signed distance fieldmjNGEOMTYPES,// number of regular geom types// rendering-only geom types: not used in mjModel, not counted in mjNGEOMTYPESmjGEOM_ARROW=100,// arrowmjGEOM_ARROW1,// arrow without wedgesmjGEOM_ARROW2,// arrow in both directionsmjGEOM_LINE,// linemjGEOM_LINEBOX,// box with line edgesmjGEOM_FLEX,// flexmjGEOM_SKIN,// skinmjGEOM_LABEL,// text labelmjGEOM_TRIANGLE,// trianglemjGEOM_DISC,// disc or annulus (outer, inner radius)mjGEOM_NONE=1001// missing geom type}mjtGeom;
+    typedefenummjtProjection{// type of camera projectionmjPROJ_PERSPECTIVE=0,// perspectivemjPROJ_ORTHOGRAPHIC,// orthographicmjPROJ_FISHEYE// fisheye (Kannala-Brandt)}mjtProjection;
     typedefenummjtCamLight{// tracking mode for camera and lightmjCAMLIGHT_FIXED=0,// pos and rot fixed in bodymjCAMLIGHT_TRACK,// pos tracks body, rot fixed in globalmjCAMLIGHT_TRACKCOM,// pos tracks subtree com, rot fixed in bodymjCAMLIGHT_TARGETBODY,// pos fixed in body, rot tracks target bodymjCAMLIGHT_TARGETBODYCOM// pos fixed in body, rot tracks target subtree com}mjtCamLight;
-    typedefenummjtLightType{// type of lightmjLIGHT_SPOT=0,// spotmjLIGHT_DIRECTIONAL,// directionalmjLIGHT_POINT,// pointmjLIGHT_IMAGE,// image-based}mjtLightType;
-    typedefenummjtTexture{// type of tex...
+    typedefenummjtLightType{// type of lightmjLIGHT_SPOT=0,// spotmjLIGHT_DIRECTIONAL,// directionalmjLIGHT...
 - Compare 摘要: 3.15.0 -> 3.16.0
   - commits: 244
   - files changed: 300+ returned files (GitHub compare API file list cap)
@@ -1610,76 +1744,3 @@ See the [changelog](https://mujoco.readthedocs.io/en/3.5.0/changelog.html).
     Relatedly, added a clarifying table at the top of theSimulation Pipelinechapter.
     Added a newmj_copyStatefunction that copies state components from one
     Tendon paths can now be queried from Python via
-- Compare 摘要: 3.4.0 -> 3.5.0
-  - commits: 298
-  - files changed: 300+ returned files (GitHub compare API file list cap)
-  - additions: 18006
-  - deletions: 4837
-  - top directories: .github, .readthedocs.yml, CMakeLists.txt, README.md, VERSIONING.md, cmake
-  - representative files:
-    - doc/XMLschema.rst (modified, +6114/-1705)
-    - mjx/mujoco/mjx/third_party/mujoco_warp/_src/collision_convex.py (modified, +857/-656)
-    - mjx/mujoco/mjx/third_party/mujoco_warp/_src/io.py (modified, +1218/-156)
-    - doc/XMLreference.rst (modified, +903/-306)
-    - doc/images/modeling/delay_buffer_dark.svg (added, +1129/-0)
-    - doc/images/modeling/delay_buffer_light.svg (added, +1127/-0)
-    - mjx/mujoco/mjx/third_party/mujoco_warp/_src/bvh.py (added, +1013/-0)
-    - mjx/mujoco/mjx/third_party/mujoco_warp/_src/collision_gjk.py (modified, +434/-367)
-
-### 3.4.0
-- 标题: 3.4.0
-- 类型: 正式版
-- 发布时间: 2025-12-06 07:17:44 CST
-- 链接: https://github.com/google-deepmind/mujoco/releases/tag/3.4.0
-- GitHub release body:
-See the [changelog](https://mujoco.readthedocs.io/en/3.4.0/changelog.html).
-- 外链文档摘录:
-  - https://mujoco.readthedocs.io/en/3.4.0/changelog.html
-    Changelog - MuJoCo Documentation
-    - XML Reference
-    - API Reference
-    - Python
-    - API
-    - OpenUSD
-    - File Format Plugin
-    - Changelog
-    Version 3.4.0 (December 5, 2025)#
-    Added “quadratic” option toflexcomp/dof. This type of fastdeformableflex object is similar to the “trilinear” option, but it includes curved deformations.
-    Increase Windows stack size to 16MB to enable models with deep nested body hierarchies.
-    Added a new pipeline component functionmj_fwdKinematicsthat combines all kinematics-like sub-components.
-    Relatedly, added a clarifying table at the top of theSimulation Pipelinechapter.
-    Added a newmj_copyStatefunction that copies state components from one
-    Tendon paths can now be queried from Python via
-    optional dependency is updated to 1.10.0.
-    now works with MuJoCo Warp from MJX.
-    large array. This may break certain use-cases with Madrona MJX, but we are no longer supporting this codepath.
-    We will be migrating users to a Warp-based batch renderer.
-    Fixed a bug in the box-box distance computation. Reported by@nvtw.
-    Version 3.3.7 (October 13, 2025)#
-    The mjSpec C API fieldsmeshdirandtexturedirhave been
-    moved tocompiler.meshdirandcompiler.texturedirrespectively. For backwards compatibility, the old fields are still available in the Python API but will be
-    removed in a future release.
-    Addedmju_getXMLDependenciesfor computing a list of unique asset dependencies from an MJCF file.
-    Added the code sample
-    which provides command line utility for printing the result ofmju_getXMLDependencies.
-    The minimum C++ standard required to compile MuJoCo is now C++20, this has been the case within Google since 2023
-    was unused and has been removed.
-    Fixissue #2508,
-    Fixissue #2881,fitaabbwas adding an offset to the mesh and applying an incorrect frame
-    Version 3.3.6 (September 15, 2025)#
-    a strict improvement over the monolithic constraint solver, please let us know if you experience any issues.
-    Contact sensorsubtree1/subtree2specification is now available for any body, not
-    was moved from the end of the solver call (mj_fwdConstraint) to
-    the end ofmj_step, and is now updated with all other state variables. This change makesmj_forwardfully idempotent.
-    Before this change, callingmj_forwardrepeatedly would make the constraint solver converge,
-    Migration:If your code depended on this behavior, you can recover it by updating manually after eachmj_forward:
-    Furthermore, this change has a numerical impact on the output of theRK4integrator.
-    Before this change, due to the
-    the solver convergence of RK4 was faster, at the cost of unprincipled integration. This change makes the RK4
-    integration principled and well-defined. Since this change to RK4 is effectively a bug fix, migration to the
-    flag for disabling passive forces was removed and replaced bymjDSBL_SPRINGandmjDSBL_DAMPERwith correspondingmjcfattributes. Each flag disables only joint and tendon
-    compensation, fluid forces, forces computed by themjcb_passivecallback, and forces computed bypluginswhen passed themjPLUGIN_PASSIVEcapability flag.
-    Added support for shells with a curved reference configuration. See thisexample.
-    Added experimental option forpassivecontacts involving flexes.
-    to the public MJX API. Add Warp support for
-    Fixed a latent bug where MjData objects were not serialized correctly by the Python bindings when islanding was

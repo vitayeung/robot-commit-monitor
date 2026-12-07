@@ -9,8 +9,8 @@
 - 预发布版数量: 0
 - 外链文档覆盖版本数: 12
 - compare 摘要覆盖版本数: 12
-- 最新版本: v1.19.0 (2026-11-02 13:20:44 CST)
-- 最早纳入统计版本: v1.10.1 (2025-12-01 21:13:27 CST)
+- 最新版本: v1.20.0 (2026-12-01 07:46:03 CST)
+- 最早纳入统计版本: v1.11.0 (2026-01-02 21:26:06 CST)
 
 ## 分析策略决策
 - 请求模式: `auto`
@@ -23,6 +23,7 @@
   - 因此主脚本保持 L1，避免在主流程里默认引入额外源码分析成本。
 
 ## Release 时间线
+- 2026-12-01 07:46:03 CST | v1.20.0 | 正式版
 - 2026-11-02 13:20:44 CST | v1.19.0 | 正式版
 - 2026-10-05 08:24:57 CST | v1.18.0 | 正式版
 - 2026-08-31 15:13:49 CST | v1.17.0 | 正式版
@@ -35,9 +36,135 @@
 - 2026-03-07 04:21:37 CST | v1.12.0 | 正式版
 - 2026-02-04 05:20:35 CST | v1.11.1 | 正式版
 - 2026-01-02 21:26:06 CST | v1.11.0 | 正式版
-- 2025-12-01 21:13:27 CST | v1.10.1 | 正式版
 
 ## 证据附录
+
+### v1.20.0
+- 标题: v1.20.0
+- 类型: 正式版
+- 发布时间: 2026-12-01 07:46:03 CST
+- 链接: https://github.com/NVIDIA/warp/releases/tag/v1.20.0
+- GitHub release body:
+# Warp v1.20.0
+
+## New features
+
+### Forward-mode derivatives with jets
+
+> [!IMPORTANT]
+> This is an experimental feature. The API may change without a formal deprecation cycle.
+
+Warp 1.20 adds experimental forward-mode jets. A jet carries derivatives along with its value, so one forward pass through an ordinary `@wp.func` with `Any`-typed parameters returns the value, gradient, and dense Hessian without hand-written derivatives. Seed the inputs with `wp.JetSpace()` for first derivatives or with `wp.JetSpace2()` to add second derivatives (#1813).
+
+Jets help when every thread needs derivatives of a small function with a few inputs, as in a per-thread Newton solve. Reverse mode on its own gives only first derivatives, one output per backward sweep. Jets also work with `wp.Tape`, so reverse mode over first-order jets gives Hessian-vector products.
+
+```python
+from typing import Any
+
+import warp as wp
+
+# New in 1.20: a second-order jet space over two scalar inputs (width 2).
+J2 = wp.JetSpace2((wp.float32, wp.float32))
+
+@wp.func
+def rosenbrock(x: Any, y: Any):
+    return (1.0 - x) ** 2.0 + 100.0 * (y - x * x) ** 2.0
+
+@wp.kernel(enable_backward=False)
+def evaluate(points: wp.array[wp.vec2], grad: wp.array[J2.grad_type_scalar], hess: wp.array[J2.hess_type_scalar]):
+    i = wp.tid()
+    x, y = J2.seed(points[i][0], points[i][1])  # each input gets its own derivative direction
+    f = rosenbrock(x, y)  # value, gradient, and Hessian in one forward pass
+    grad[i] = f.grad  # the jet's derivatives (df/dx, df/dy), not a reverse-mode wp.array.grad
+    hess[i] = f.hess  # the jet's dense Hessian, a 2x2 matrix of second derivatives
+
+points = wp.array([(0.5, 0.5), (1.0, 1.0)], dtype=wp.vec2)  # the second point is the minimum
+grad = wp.zeros(len(points), dtype=J2.grad_type_scalar)...
+- 外链文档摘录:
+  - https://nvidia.github.io/warp/v1.20/user_guide/forward_mode_jets.html
+    Forward-mode jets — Warp 1.20.0
+    Forward-mode jets are experimental and subject to change without a formal deprecation cycle.
+    A forward-modejetcarries a value and its derivatives along a fixed number of directions. The number of directions
+    Jets fit local derivatives with a small, fixed number of directions. First-order jets give Jacobians or directional
+    Jets are a good fit when many outputs share work. For a function with three inputs and 32 outputs, a width-3 jet carries
+    the three directions through one forward pass. A row-by-row reverse-mode Jacobian takes 32 backward sweeps. Jets can
+    Consider\(u = a + b\)and\(v = a - b\)at\(a = 2, b = 3\). A width-2
+    importwarpaswpsum_difference_space=wp.JetSpace((wp.float32,wp.float32))# One direction per input.@wp.kernel(enable_backward=False)defsum_difference(jacobian:wp.array[sum_difference_space.grad_type_scalar]):# Coordinate directions: a.grad = (1, 0), b.grad = (0, 1).a,b=sum_difference_space.seed(2.0,3.0)u=a+bv=a-bjacobian[0]=u.gradjacobian[1]=v.gradjacobian=wp.zeros(2,dtype=sum_difference_space.grad_type_scalar)wp.launch(sum_difference,dim=1,outputs=[jacobian])print(f"jacobian =\n{jacobian.numpy()}")
+    \[x = \text{value} + \sum_{q=1}^{w} \text{grad}_q \, \varepsilon_q\]
+    Their products vanish, so\(\varepsilon_q \varepsilon_r = 0\)for all\(q, r\). When two jets multiply, their
+    for a 2x2 matrix. Inputs and intermediates of the same kind use the same type within a space.
+    , a plain Warp\(2 \times w\)matrix with one row per component.
+    Consider a two-link arm in 2D. Its four degrees of freedom are the two components of
+    can seed the inputs in a width-4 jet space, one direction per scalar component. The gradient
+    fromtypingimportAnyimportnumpyasnpimportwarpaswpJ=wp.JetSpace((wp.vec2,wp.float32,wp.float32))# width 4@wp.funcdefresidual(base_pos:Any,shoulder_angle:Any,elbow_angle:Any,target_pos:wp.vec2):# Both links have unit length.elbow_pos=base_pos+wp.cos(shoulder_angle)*wp.vec2(1.0,0.0)+wp.sin(shoulder_angle)*wp.vec2(0.0,1.0)forearm_angle=shoulder_angle+elbow_angleend_pos=elbow_pos+wp.cos(forearm_angle)*wp.vec2(1.0,0.0)+wp.sin(forearm_angle)*wp.vec2(0.0,1.0)returnend_pos-target_pos@wp.kernel(enable_backward=False)defresidual_jacobian(base_pos:wp.array[wp.vec2],shoulder_angle:wp.array[float],elbow_angle:wp.array[float],target_pos:wp.array[wp.vec2],jacobian:wp.array[J.grad_type_vec2],# a vec2 jet's gradients: 2x4 here):tid=wp.tid()jet_base_pos,jet_shoulder_angle,jet_elbow_angle=J.seed(base_pos[tid],shoulder_angle[tid],elbow_angle[tid])jet_residual=residual(jet_base_pos,jet_shoulder_angle,jet_elbow_angle,target_pos[tid])jacobian[tid]=jet_residual.gradbase_pos=wp.array([[0.0,0.0]],dtype=wp.vec2)shoulder_angle=wp.array([np.radians(45.0)],dtype=float)elbow_angle=wp.array([np.radians(-45.0)],dtype=float)target_pos=wp.array([[-0.5,0.5]],dtype=wp.vec2)jacobian=wp.zeros(1,dtype=J.grad_type_vec2)wp.launch(residual_jacobian,dim=1,inputs=[base_pos,shoulder_angle,elbow_angle,target_pos],outputs=[jacobian])print(f"jacobian =\n{np.round(jacobian.numpy()[0],4)}")
+    [[ 1.      0.     -0.7071  0.    ]
+    [ 0.      1.      1.7071  1.    ]]
+    . Supported types include scalars,
+    gives width 4. Two
+    endpoints of a spring give width 6.
+    field is a\(2 \times w\)matrix for a space of width\(w\).
+    Jd=wp.JetSpace((wp.float32,wp.float32),width=1)@wp.kernel(enable_backward=False)defresidual_directional_derivative(base_pos:wp.array[wp.vec2],shoulder_angle:wp.array[float],elbow_angle:wp.array[float],target_pos:wp.array[wp.vec2],residual_jvp:wp.array[Jd.grad_type_vec2],):tid=wp.tid()# Increase the shoulder angle and decrease the elbow angle at the same rate.jet_shoulder_angle,jet_elbow_angle=Jd.directional(shoulder_angle[tid],elbow_angle[tid],1.0,-1.0)jet_residual=residual(base_pos[tid],jet_shoulder_angle,jet_elbow_angle,target_pos[tid])residual_jvp[tid]=jet_residual.gradresidual_jvp=wp.zeros(1,dtype=Jd.grad_type_vec2)wp.launch(residual_directional_derivative,dim=1,inputs=[base_pos,shoulder_angle,elbow_angle,target_pos],outputs=[residual_jvp],)print("residual_jvp =",np.round(residual_jvp.numpy()[0,:,0],4))
+    residual_jvp = [-0.7071  0.7071]
+    Jn=wp.JetSpace(4)# four scalars, width 4@wp.kernel(enable_backward=False)defsum_of_cubes_gradient(x:wp.array2d[float],gradient:wp.array[Jn.grad_type_scalar]):tid=wp.tid()total=Jn.constant(0.0)forkinrange(4):xk=Jn.variable(x[tid,k],k)total=total+xk*xk*xkgradient[tid]=total.gradx=wp.array([[1.0,2.0,3.0,4.0]],dtype=float)gradient=wp.zeros(1,dtype=Jn.grad_type_scalar)wp.launch(sum_of_cubes_gradient,dim=1,inputs=[x],outputs=[gradient])print("gradient =",gradient.numpy()[0])
+    gradient = [ 3. 12. 27. 48.]
+    rotation_space=wp.JetSpace((wp.vec3,))# a rotation vector, width 3@wp.kernel(enable_backward=False)defrotation_derivative(out:wp.array[rotation_space.grad_type_vec3]):theta=rotation_space.seed(wp.vec3(0.0,0.0,0.0))x=wp.quat_rotate(rotation_space.exp_map(theta),wp.vec3(1.0,0.0,0.0))out[0]=x.grad# row r: derivatives of component r along the three rotation axesout=wp.zeros(1,dtype=rotation...
+  - https://nvidia.github.io/warp/v1.20/domain_modules/sparse.html#batches-of-vectors
+    Sparse Matrices — Warp 1.20.0
+    that implements common sparse matrix operations for simulation. The module provides efficient implementations of Block Sparse Row (BSR) matrices, with Compressed Sparse Row (CSR) matrices supported as a special case with 1x1 block size.
+    importwarpaswpfromwarp.sparseimportbsr_from_triplets# Create a 4x4 sparse matrix with 2x2 blocksrows=wp.array([0,1,2],dtype=int)# Row indicescols=wp.array([1,2,3],dtype=int)# Column indicesvals=wp.array([...],dtype=float)# Block values# Create BSR matrixA=bsr_from_triplets(rows_of_blocks=2,# Number of rows of blockscols_of_blocks=2,# Number of columns of blocksrows=rows,# Row indicescolumns=cols,# Column indicesvalues=vals# Block values)
+    fromwarp.sparseimportbsr_zeros,bsr_identity,bsr_diag# Create empty matrixA=bsr_zeros(rows_of_blocks=4,cols_of_blocks=4,block_type=wp.float32)# Create identity matrixI=bsr_identity(rows_of_blocks=4,block_type=wp.float32)# Create diagonal matrixD=bsr_diag(diag=wp.array([1.0,2.0,3.0,4.0]))
+    BSR matrices support different block sizes. For example:
+    # 1x1 blocks (CSR format)A=bsr_zeros(4,4,block_type=wp.float32)# 3x3 blocksA=bsr_zeros(2,2,block_type=wp.mat33)# Rectangular block sizesA=bsr_zeros(2,3,block_type=wp.mat23)
+    fromwarp.sparseimportbsr_copy,bsr_assign# Convert block size from 2x2 to 1x1 (BSR to CSR)A_csr=bsr_copy(A,block_shape=(1,1))# Convert block size from 1x1 to 2x2 (CSR to BSR)A_bsr=bsr_copy(A,block_shape=(2,2))# Convert scalar type from float32 to float64A_double=bsr_copy(A,scalar_type=wp.float64)# Convert both block size and scalar typeA_new=bsr_copy(A,block_shape=(2,2),scalar_type=wp.float64)# In-place conversion using bsr_assignB=bsr_zeros(rows_of_blocks=4,cols_of_blocks=4,block_type=wp.mat22)bsr_assign(src=A,dest=B)# Converts A to 2x2 blocks and stores in B
+    # Valid conversions:A=bsr_zeros(4,4,block_type=wp.mat22)# 8x8 matrix with 2x2 blocksB=bsr_copy(A,block_shape=(1,1))# 8x8 matrix with 1x1 blocksC=bsr_copy(A,block_shape=(4,4))# 8x8 matrix with 4x4 blocks# Invalid conversion (will raise ValueError):D=bsr_copy(A,block_shape=(3,3))# 3x3 blocks don't divide 8x8 evenly
+    arrays may have additional allocated capacity. For compact matrices, the active count is stored on
+    For padded matrices, this is the total row-capacity storage size, not
+    changed by the capture. If the same capture has already recorded a topology
+    If the stored block count has been changed from outside of the
+    Row Capacity and Padded Topology#
+    Warp also supports matrices with reserved row capacity. These matrices use
+    offsets[row] + row_counts[row]     : offsets[row + 1]                slack capacity
+    offsets[row]                       : offsets[row + 1]                total row capacity
+    0 <= row_counts[row] <= offsets[row + 1] - offsets[row]
+    may be unset. In that case sparse operations infer active row counts from adjacent offsets. For padded matrices,
+    to identify the active entries in padded rows.
+    to allocate an empty padded matrix with reserved storage:
+    # Reserve eight block slots per row.A=bsr_zeros(rows,cols,block_type=wp.float32,row_capacity=8)# Or reserve per-row capacity from a Warp array.row_capacity=wp.array([2,0,4],dtype=int,device=device)A=bsr_zeros(3,cols,block_type=wp.float32,device=device,row_capacity=row_capacity)
+    Padded matrices created during CUDA graph capture follow normal graph-capture allocation semantics.
+    Inside CUDA capture, use a uniform integer
+    Operations that may change topology accept a
+    compact  rebuild compact topology, discarding row padding
+    padded   write into existing per-row capacity
+    For example, a compact source can be copied into an already padded destination:
+    fromwarp.sparseimportbsr_assign,bsr_set_zero,bsr_zerosdest=bsr_zeros(src.nrow,src.ncol,src.values.dtype,device=src.device,row_capacity=src.ncol)bsr_set_zero(dest,topology="padded")# keep row capacity, clear active rowsbsr_assign(dest=dest,src=src,topology="padded")
+    keeps row capacity only when the matrix size is unchanged. If a new size is provided, the resized empty matrix starts with no row capacity.
+    Padded topology-changing operations ignore row-capacity overflow by default and record status on the destination matrix.
+    reads device status on the host, it raises during live CUDA graph capture.
+    updated in place using native compression support without
+    to additionally pack active blocks into compact row storage:
+    to preserve per-row capacity; compression cannot increase the active block count, so this padded mode does not report row-capacity overflow. The API does not guarantee that existing storage buffers are preserved.
+    When entries are generated directly into existing padded BSR row capacity, call
+    Repeated Fixed-Topology Value Assembly#
+    dimensions and topology arrays must remain unchanged while a mapping is reused.
+    changes made through Warp sparse APIs, custom kernels, external libraries, or a
+    in a CUDA graph. Mapped value updates are dimensioned by the host-side
+    If the goal is to copy the matrix or change its scalar type or block shape, use
+    For matric...
+- Compare 摘要: v1.19.0 -> v1.20.0
+  - commits: 213
+  - files changed: 300+ returned files (GitHub compare API file list cap)
+  - additions: 12102
+  - deletions: 2089
+  - top directories: .claude, .coderabbit.yml, .codex, .gitattributes, .github, .gitlab-ci.yml
+  - representative files:
+    - docs/user_guide/forward_mode_jets.rst (added, +722/-0)
+    - docs/user_guide/interoperability/cutile.rst (added, +707/-0)
+    - CHANGELOG.md (modified, +635/-1)
+    - design/hanging-node-elimination.md (added, +621/-0)
+    - asv/benchmarks/texture_render.py (added, +544/-0)
+    - design/cutile-foreign-function-bridge.md (added, +543/-0)
+    - design/forward-mode-jets.md (added, +538/-0)
+    - design/cpu-block-dim-fibers.md (modified, +165/-351)
 
 ### v1.19.0
 - 标题: v1.19.0
@@ -304,27 +431,36 @@ A capsule query takes a start point and a direction rather than two endpoints. T
 `wp.mesh_get_bvh()` exposes a mesh's internal BVH to the general `wp.bvh_query_*()` APIs. This makes BVH-on...
 - 外链文档摘录:
   - https://github.com/NVIDIA/warp/releases
+    github-actionsreleased this30 Nov 23:46
+    This is an experimental feature. The API may change without a formal deprecation cycle.
+    Warp 1.20 adds experimental forward-mode jets. A jet carries derivatives along with its value, so one forward pass through an ordinary
+    to add second derivatives (#1813).
+    fromtypingimportAnyimportwarpaswp# New in 1.20: a second-order jet space over two scalar inputs (width 2).J2=wp.JetSpace2((wp.float32,wp.float32))@wp.funcdefrosenbrock(x:Any,y:Any):return(1.0-x)**2.0+100.0*(y-x*x)**2.0@wp.kernel(enable_backward=False)defevaluate(points:wp.array[wp.vec2],grad:wp.array[J2.grad_type_scalar],hess:wp.array[J2.hess_type_scalar]):i=wp.tid()x,y=J2.seed(points[i][0],points[i][1])# each input gets its own derivative directionf=rosenbrock(x,y)# value, gradient, and Hessian in one forward passgrad[i]=f.grad# the jet's derivatives (df/dx, df/dy), not a reverse-mode wp.array.gradhess[i]=f.hess# the jet's dense Hessian, a 2x2 matrix of second derivativespoints=wp.array([(0.5,0.5), (1.0,1.0)],dtype=wp.vec2)# the second point is the minimumgrad=wp.zeros(len(points),dtype=J2.grad_type_scalar)hess=wp.zeros(len(points),dtype=J2.hess_type_scalar)wp.launch(evaluate,dim=len(points),inputs=[points],outputs=[grad,hess])print(f"grad =\n{grad.numpy()}")print(f"hess =\n{hess.numpy()}")
+    Every intermediate jet carries all seeded directions, and second-order jets also carry the full Hessian. Register use and compile time therefore grow linearly with the number of inputs for first-order jets and quadratically for second-order jets. Kernels that only use jets can skip reverse-mode code generation with
+    and other built-ins without jet support accept plain values only.
+    sets up a CG, CR, BiCGSTAB, or GMRES solve once and allocates its workspace up front (#2205). Each
+    One call can solve several right-hand sides as independent systems and start from an initial guess. Iteration counts and residuals stay in device arrays, so solves can be captured in CUDA graphs after a warm-up call.
+    Later solves use coefficients changed in place, as the example shows, but changing the sparsity pattern requires a new
+    . A fixed preconditioner can be passed as
+    and the other solver functions,
+    . It does not support reverse-mode differentiation.
+    now also accepts a contiguous 2-D array with one vector per row, so one call multiplies a sparse matrix by a batch of vectors.
+    uses it for multiple right-hand sides (#2204). The
+    , so simulations and optimizations that apply sparse operators can differentiate through them. Gradients flow to the input vector and to the stored values of the input matrices (#2286,#2287). In Warp 1.19,
+    importwarpaswpimportwarp.sparseassparserows,cols=wp.array([0,0,1],dtype=int),wp.array([0,1,1],dtype=int)A=sparse.bsr_from_triplets(2,2,rows,cols,wp.array([2.0,1.0,3.0],dtype=float))A.values.requires_grad=Truex=wp.array([1.0,2.0],dtype=float,requires_grad=True)withwp.Tape()astape:# New in 1.20: bsr_mv() records its adjoint on the tape.y=sparse.bsr_mv(A,x)tape.backward(grads={y:wp.ones_like(y)})print("x.grad:",x.grad.numpy())# column sums of A: [2. 4.]print("A.values.grad:",A.values.grad.numpy())# x at each stored block's column: [1. 2. 2.]
+    computes an LU factorization with partial pivoting (#2237).
+    computes a Bunch-Kaufman LDLᵀ factorization of a symmetric matrix that may be indefinite (#2238). It uses symmetric row and column interchanges, and
+    has 1×1 and 2×2 diagonal blocks. Both functions accept square
+    tiles on CPU and CUDA.
+    referencedescribes how the pivots mark the 2×2 blocks. Gradients flow through the factors with the pivots held fixed.
+    adjoint needs extra shared memory in kernels compiled with backward support, which can limit the tile size. Theshared memory budgetsection describes forward-only options.
+    roto5296, anish-01, and 5 other contributors
     github-actionsreleased this02 Nov 05:20
     Warp v1.19 is a regular feature release with updates across the library. Highlights include reusable sparse assembly, new sparse preconditioners, Surface Nets meshing, CPU performance improvements, and experimental texture-sampling gradients.
     In time stepping or a nonlinear FEM solve, a matrix's coefficients can change repeatedly while the mesh connectivity and degrees of freedom stay fixed. Reusing the nonzero pattern avoids sorting and merging the same row and column indices at every assembly.
     importwarpaswpimportwarp.sparseassparserows=wp.array([0,0,1],dtype=wp.int32)cols=wp.array([0,0,1],dtype=wp.int32)values=wp.array([1.0,2.0,3.0],dtype=wp.float32)A=sparse.bsr_zeros(2,2,block_type=wp.float32)# New in 1.19: build a reusable map for later value updates.mapping=sparse.bsr_set_from_triplets(A,rows,cols,values,prune_numerical_zeros=False,build_mapping=True)values.assign([4.0,5.0,6.0])sparse.bsr_set_from_mapped_values(A,mapping,values)print(A.values.numpy()[:A.nnz_sync()])# [9. 6.]
     , and keep the destination topology unchanged. The default gather reduction avoids atomics.
-    importwarpaswpimportwarp.femasfem@fem.integranddefmass(s:fem.Sample,u:fem.Field,v:fem.Field):returnu(s)*v(s)mesh=fem.Grid2D(res=wp.vec2i(2,2))domain=fem.Cells(mesh)space=fem.make_polynomial_space(mesh,degree=1)fields={"u":fem.make_trial(space,domain=domain),"v":fem.make_test(space,domain=domain)}# New in 1.19: cache the assembly structure for repeated integrations.A=fem.integrate(mass,fields=fields,bsr_options={"construction":"mapped"})fem.integrate(mass,fields=fields,output=A,bsr_options={"construction":"mapped","capacity":"reuse"})print(A.nrow,A.ncol,A.nnz_sync())# 9 9 49
-    after changing the assembly setup or modifying the matrix elsewhere. See thereuse requirementsfor the full constraints. These policies support CUDA graph replay after setup.
-    interface with Marching Cubes so you can compare extractors using the same scalar field (#1614).
-    arrays with at least two nodes on every axis. Gradients propagate from vertex positions to field values, with cell classification and topology held fixed. Surfaces contained inside the grid are closed. Surfaces extending beyond it produce open meshes and may stop short of the grid boundary.
-    argument to conjugate-gradient or conjugate-residual solves. For fixed compact topology,
-    refit the factors after values change (#2039).
-    importwarpaswpimportwarp.sparseassparsefromwarp.optim.linearimportFSAI,cgrows=wp.array([0,0,1,1],dtype=wp.int32)cols=wp.array([0,1,0,1],dtype=wp.int32)A=sparse.bsr_from_triplets(2,2,rows,cols,wp.array([4.0,1.0,1.0,3.0],dtype=wp.float32))# New in 1.19: build an FSAI preconditioner with reusable factor sparsity.M=FSAI(A,reuse_pattern=True)sparse.bsr_scale(A,2.0)M.update()b=wp.array([1.0,2.0],dtype=wp.float32)x=wp.zeros_like(b)cg(A,b,x,M=M,tol=1.0e-6,use_cuda_graph=False)print(x.numpy().round(6))# [0.045455 0.318182]
-    . Construction synchronizes and must run outside graph capture. Updates keep the selected factor pattern, so rebuild if convergence deteriorates. After an eager warm-up update, updates can be captured in CUDA graphs. Inspect
-    after replay for numerical failures. FSAI does not support automatic differentiation.
-    importwarpaswpimportwarp.sparseassparsefromwarp.optim.linearimportcg,preconditionerblocks=wp.array([wp.mat22(4.0,1.0,1.0,3.0)],dtype=wp.mat22)A=sparse.bsr_diag(blocks)# New in 1.19: precondition with full diagonal blocks.M=preconditioner(A,"block_jacobi_direct")b=wp.array([1.0,2.0],dtype=wp.float32)x=wp.zeros_like(b)cg(A,b,x,M=M,tol=1.0e-6,use_cuda_graph=False)print(x.numpy().round(6))# [0.090909 0.636364]
-    All three require a square BSR matrix with square blocks. The sequential and tile variants require symmetric positive-definite diagonal blocks. The tile variant supports
-    . Scalar 1×1 blocks fall back to ordinary diagonal preconditioning.
-    This is an experimental feature. The API may change without a formal deprecation cycle.
-    Optimization can now differentiate a sampled texture value with respect to its sampling coordinates and mipmap level of detail. Coordinate gradients require linear spatial filtering, and level-of-detail gradients require linear mip filtering. Closest filtering produces zero coordinate gradients, and LOD gradients are zero where the level of detail is clamped. Texture data remains non-differentiable (#1301).
-    importnumpyasnpimportwarpaswp@wp.kerneldefsample(tex:wp.Texture1D,u:wp.array[float],out:wp.array[float]):out[0]=wp.texture_sample(tex,u[0],dtype=float)tex=wp.Texture1D(np.array([0.0,2.0,4.0,6.0],dtype=np.float32),normalized_coords=False,filter_mode=wp.TextureFilterMode.LINEAR)u=wp.array([1.0],dtype=wp.float32,requires_grad=True)out=wp.zeros(1,requires_grad=True)withwp.Tape()astape:wp.launch(sample,dim=1,inputs=[tex,u],outputs=[out])# New in 1.19: differentiate the texture sampling coordinate.tape.backward(grads={out:wp.ones_like(out)})print(u.grad.numpy())# [2.]
-    textures, after its rejection in Warp 1.18...
+    importwarpaswpimportwarp.femasfem@fem.integranddefmass(s:fem.Sa...
   - https://nvidia.github.io/warp/v1.17/user_guide/installation.html#building-from-source
     Installation — Warp 1.17.0
     Warp requires Python 3.10 or newer. We publish
@@ -418,12 +554,12 @@ Built from the [LLVM 22.1.8 source release](https://github.com/llvm/llvm-project
     and ends with the platform's name. For example,
     contains LLVM binaries for Arm64 Linux.
     In addition, source archives are available:
-    👍42Matrix3600, Lev275568, RLR64, tnodir, deadmarshal, a5632645, Safari77, 0x00MagicKey, pancaker7777, samurai-busido, and 32 more reacted with thumbs up emoji😄10RLR64, SenseiDeElite, IvyXu420, fabyr, heenaset, william9523, lin72h, FIRESTARS-ZFYX, xgupta, and HelloWorldU reacted with laugh emoji🎉150xfeeddeadbeef, franckgaga, RLR64, tnodir, uwu-420, SenseiDeElite, pedroMVicente, fabyr, muguqti, selimozturk13, and 5 more reacted with hooray emoji❤️17RLR64, tnodir, Islam-Imad, uwu-420, LB--, SenseiDeElite, lucascampolimm, ameaninglessname, KAban24, fabyr, and 7 more reacted with heart emoji🚀15TotallyAaron, RLR64, marcauberer, uwu-420, hhoffstaette, SenseiDeElite, debohman, lucascampolimm, lin72h, FIRESTARS-ZFYX, and 5 more reacted with rocket emoji👀7RLR64, SenseiDeElite, brianhoy23, FIRESTARS-ZFYX, xgupta, kmplexr, and HelloWorldU reacted with eyes emoji
-    - 👍42 reactions
+    👍44Matrix3600, Lev275568, RLR64, tnodir, deadmarshal, a5632645, Safari77, 0x00MagicKey, pancaker7777, samurai-busido, and 34 more reacted with thumbs up emoji😄10RLR64, SenseiDeElite, IvyXu420, fabyr, heenaset, william9523, lin72h, FIRESTARS-ZFYX, xgupta, and HelloWorldU reacted with laugh emoji🎉150xfeeddeadbeef, franckgaga, RLR64, tnodir, uwu-420, SenseiDeElite, pedroMVicente, fabyr, muguqti, selimozturk13, and 5 more reacted with hooray emoji❤️18RLR64, tnodir, Islam-Imad, uwu-420, LB--, SenseiDeElite, lucascampolimm, ameaninglessname, KAban24, fabyr, and 8 more reacted with heart emoji🚀16TotallyAaron, RLR64, marcauberer, uwu-420, hhoffstaette, SenseiDeElite, debohman, lucascampolimm, lin72h, FIRESTARS-ZFYX, and 6 more reacted with rocket emoji👀7RLR64, SenseiDeElite, brianhoy23, FIRESTARS-ZFYX, xgupta, kmplexr, and HelloWorldU reacted with eyes emoji
+    - 👍44 reactions
     - 😄10 reactions
     - 🎉15 reactions
-    - ❤️17 reactions
-    - 🚀15 reactions
+    - ❤️18 reactions
+    - 🚀16 reactions
     - 👀7 reactions
   - https://github.com/NVIDIA/warp/blob/f452084886ec38662d0e32ebba8813719951a8d5/tools/llvm/README.md
     warp/tools/llvm/README.md at f452084886ec38662d0e32ebba8813719951a8d5 · NVIDIA/warp · GitHub
@@ -837,9 +973,9 @@ Saved APIC graphs can still be consumed from standalone C++ through the C API de
     - 1. ClangIR ABI Lowering Design Document
     - 2. ClangIR Cleanup and Exception Handling Design
     - 3. ClangIR Code Duplication Roadmap
+    - 4. ClangIR Emit Points
+    - 5. ClangIR Points-to Analysis
     - clang - the Clang C, C++, and Objective-C compiler
-    - Clang Plugins
-    - Precompiled Header and Modules Internals
 - Compare 摘要: v1.13.0 -> v1.14.0
   - commits: 137
   - files changed: 300+ returned files (GitHub compare API file list cap)
@@ -1292,108 +1428,3 @@ wp.launch(raycast_world, dim=1, i...
     cubinâ[out]Compiled and assembled result.
     The value of cubinSizeRet is set to 0 if the value specified to
     No LTO IR is available if the program was compiled without
-- Compare 摘要: v1.10.1 -> v1.11.0
-  - commits: 400
-  - files changed: 300+ returned files (GitHub compare API file list cap)
-  - additions: 14243
-  - deletions: 12414
-  - top directories: .clang-format, .coderabbit.yml, .github, .gitignore, .gitlab-ci.yml, .gitlab
-  - representative files:
-    - docs/modules/functions.rst (removed, +0/-7088)
-    - uv.lock (modified, +1165/-1814)
-    - warp/_src/builtins.py (modified, +1814/-397)
-    - warp/__init__.pyi (modified, +1283/-266)
-    - warp/_src/context.py (modified, +668/-235)
-    - docs/generate_reference.py (added, +735/-0)
-    - warp/_src/codegen.py (modified, +548/-161)
-    - docs/api_reference/warp.rst (added, +550/-0)
-
-### v1.10.1
-- 标题: v1.10.1
-- 类型: 正式版
-- 发布时间: 2025-12-01 21:13:27 CST
-- 链接: https://github.com/NVIDIA/warp/releases/tag/v1.10.1
-- GitHub release body:
-# Warp v1.10.1
-
-Warp v1.10.1 is a bugfix release following v1.10.0. For a complete list of changes, see the [changelog](https://github.com/NVIDIA/warp/blob/v1.10.1/CHANGELOG.md).
-
-## Highlights
-
-This is primarily a bugfix release with no major new features. Key fixes include:
-
-- **Module reuse with `module="unique"`**: Fixed kernels using `@wp.kernel(module="unique")` to properly reuse existing module objects when the kernel is defined multiple times, avoiding unnecessary module creation overhead.
-- **Kernel-local arrays**: Fixed several issues with arrays created using `wp.zeros()` inside kernels, including `.ptr` access, indexing for subarrays, and accepting single integers for the `shape` parameter.
-- **Custom gradients**: Fixed a code-generation ordering bug that could prevent custom gradient functions (`@wp.func_grad`) from compiling when used with nested function calls.
-- **FEM improvements**: Fixed invalid reads when using `wp.fem.TemporaryStore` during tape capture and resolved reference cycles in `wp.fem.Temporary` and `wp.fem.ShapeBasisSpace`.
-
-## Announcements
-
-### Upcoming removals
-
-The following feature is deprecated and will be removed in **v1.11** (planned for January 2026):
-
-- **`graph_compatible` parameter in `jax_callable()`**: The boolean `graph_compatible` flag has been deprecated in favor of the new `graph_mode` parameter which accepts `GraphMode` enum values. Use `GraphMode.JAX`, `GraphMode.WARP`, or `GraphMode.NONE` instead.
-
-  ```python
-  # Deprecated (v1.10.1, will be removed in v1.11)
-  callable = wp.jax_experimental.jax_callable(func, graph_compatible=True)
-
-  # Use instead
-  from warp.jax_experimental import GraphMode
-  callable = wp.jax_experimental.jax_callable(func, graph_mode=GraphMode.JAX)
-  ```
-
-### Platform support
-
-- **Python 3.8**...
-- 外链文档摘录:
-  - https://github.com/NVIDIA/warp/blob/v1.10.1/CHANGELOG.md
-    warp/CHANGELOG.md at v1.10.1 · NVIDIA/warp · GitHub
-    2018 lines (1714 loc) · 128 KB
-    - Fix type inference errors when passing reference arguments (such as array elements) to built-in functions
-    - Fix
-    avoiding unnecessary module creation overhead (GH-995).
-    - Fix for loops containing
-    ensure loop variables are available as compile-time constants within static
-    - Add validation in
-    - Fix compilation error in
-    - Fix multiple issues with kernel-local arrays (arrays created with
-    - Fix shape parameter to accept a single integer (e.g.,
-    - Fix code-generation ordering for custom gradient functions (
-    - Fix invalid reads when using
-    - Fix reference cycles introduced by
-    - Improve documentation and error messages about requiring a BVH for
-    - Add more examples to the Tiles and SIMT code documentation, demonstrating caveats when switching between
-    - Add an in-place
-    captured in CUDA graphs (GH-826).
-    - Add atomic bitwise operations
-    - Add
-    - Add support for error functions:
-    , which fills a tile with a constant value (GH-973).
-    - Add axis-reduction overloads for
-    , demonstrating how to implement a Monte Carlo Laplace solver.
-    - Add support for recording and waiting for external events in CUDA graphs
-    - Add support for querying CPU memory information (requires
-    to query supported CUDA compute architectures for compilation targets
-    - Add runtime version verification to detect native library mismatches.
-    - Add kernel-level functions
-    - Add adjoint for
-    - Add a double-precision overload for
-    - Add support for
-    - Add automatic differentiation support with
-    - Add support for limiting the graph cache size of JAX callables (GH-989).
-    - Add PyTorch-Warp interop deferred gradient allocation case study to documentation
-    - Remove
-    package with a new API. For migration guidance, see theNewton migration guideand the original GitHub announcement
-    - Remove support for passing lists, tuples, and other non-Warp array arguments when calling built-ins at the Python
-    scope (deprecated since v0.11.0). Use explicit type constructors instead (e.g.,
-    - Remove support for Intel-based macOS (x86_64). Apple Silicon-based Macs (ARM64) continue to be supported with the CPU
-    directing them to use Warp 1.9.x or earlier
-    (deprecated since 1.7). Use
-    - Remove the
-    - Deprecate constructing a matrix from vectors at the Python scope (e.g.
-    wp.mat22(wp.vec2(1, 2), wp.vec2(3, 4))
-    wp.matrix_from_rows(wp.vec2(1, 2), wp.vec2(3, 4))
-    - Breaking:Change the default implementation of
-    , but it is not supported
