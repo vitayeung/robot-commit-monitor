@@ -4,12 +4,12 @@
 - 对应主报告: `NVIDIA_warp_release_roadmap.md`
 - 统计窗口: 最近一年
 - 生成策略: GitHub release body + 外链文档摘录 + 相邻 release tag 的 GitHub compare 摘要
-- 版本总数: 13
-- 正式版数量: 13
+- 版本总数: 14
+- 正式版数量: 14
 - 预发布版数量: 0
-- 外链文档覆盖版本数: 12
-- compare 摘要覆盖版本数: 12
-- 最新版本: v1.20.0 (2026-12-01 07:46:03 CST)
+- 外链文档覆盖版本数: 11
+- compare 摘要覆盖版本数: 13
+- 最新版本: v1.20.1 (2026-12-12 10:06:08 CST)
 - 最早纳入统计版本: v1.11.0 (2026-01-02 21:26:06 CST)
 
 ## 分析策略决策
@@ -23,6 +23,7 @@
   - 因此主脚本保持 L1，避免在主流程里默认引入额外源码分析成本。
 
 ## Release 时间线
+- 2026-12-12 10:06:08 CST | v1.20.1 | 正式版
 - 2026-12-01 07:46:03 CST | v1.20.0 | 正式版
 - 2026-11-02 13:20:44 CST | v1.19.0 | 正式版
 - 2026-10-05 08:24:57 CST | v1.18.0 | 正式版
@@ -38,6 +39,37 @@
 - 2026-01-02 21:26:06 CST | v1.11.0 | 正式版
 
 ## 证据附录
+
+### v1.20.1
+- 标题: v1.20.1
+- 类型: 正式版
+- 发布时间: 2026-12-12 10:06:08 CST
+- 链接: https://github.com/NVIDIA/warp/releases/tag/v1.20.1
+- GitHub release body:
+# Warp v1.20.1
+
+Warp v1.20.1 is a bugfix release following v1.20.0.
+
+## Bug fix
+
+`wp.launch()` no longer raises a `wp.WarpDeterminismError` reporting an internal Warp error when a deterministic CUDA kernel reads an array field from an element of a struct array, such as `items[i].values` (#2537). This error blocked Newton's camera sensor from rendering with determinism enabled.
+
+Kernels that also perform deterministic atomic updates in their forward pass still raise this error. That case remains open in #2537.
+- Compare 摘要: v1.20.0 -> v1.20.1
+  - commits: 8
+  - files changed: 14
+  - additions: 1024
+  - deletions: 255
+  - top directories: .gitlab-ci.yml, .gitlab, CHANGELOG.md, PUBLICATIONS.md, README.md, VERSION.md
+  - representative files:
+    - licenses/cccl-LICENSE.txt (added, +466/-0)
+    - licenses/cuda-LICENSE.txt (modified, +249/-110)
+    - licenses/nvrtc-LICENSE.txt (modified, +241/-110)
+    - warp/tests/deterministic/test_deterministic_scatter.py (modified, +25/-0)
+    - .gitlab/ci/common.yml (modified, +0/-18)
+    - .gitlab-ci.yml (modified, +9/-6)
+    - CHANGELOG.md (modified, +11/-1)
+    - README.md (modified, +11/-0)
 
 ### v1.20.0
 - 标题: v1.20.0
@@ -82,7 +114,7 @@ points = wp.array([(0.5, 0.5), (1.0, 1.0)], dtype=wp.vec2)  # the second point i
 grad = wp.zeros(len(points), dtype=J2.grad_type_scalar)...
 - 外链文档摘录:
   - https://nvidia.github.io/warp/v1.20/user_guide/forward_mode_jets.html
-    Forward-mode jets — Warp 1.20.0
+    Forward-mode jets — Warp 1.20.1
     Forward-mode jets are experimental and subject to change without a formal deprecation cycle.
     A forward-modejetcarries a value and its derivatives along a fixed number of directions. The number of directions
     Jets fit local derivatives with a small, fixed number of directions. First-order jets give Jacobians or directional
@@ -109,7 +141,7 @@ grad = wp.zeros(len(points), dtype=J2.grad_type_scalar)...
     gradient = [ 3. 12. 27. 48.]
     rotation_space=wp.JetSpace((wp.vec3,))# a rotation vector, width 3@wp.kernel(enable_backward=False)defrotation_derivative(out:wp.array[rotation_space.grad_type_vec3]):theta=rotation_space.seed(wp.vec3(0.0,0.0,0.0))x=wp.quat_rotate(rotation_space.exp_map(theta),wp.vec3(1.0,0.0,0.0))out[0]=x.grad# row r: derivatives of component r along the three rotation axesout=wp.zeros(1,dtype=rotation...
   - https://nvidia.github.io/warp/v1.20/domain_modules/sparse.html#batches-of-vectors
-    Sparse Matrices — Warp 1.20.0
+    Sparse Matrices — Warp 1.20.1
     that implements common sparse matrix operations for simulation. The module provides efficient implementations of Block Sparse Row (BSR) matrices, with Compressed Sparse Row (CSR) matrices supported as a special case with 1x1 block size.
     importwarpaswpfromwarp.sparseimportbsr_from_triplets# Create a 4x4 sparse matrix with 2x2 blocksrows=wp.array([0,1,2],dtype=int)# Row indicescols=wp.array([1,2,3],dtype=int)# Column indicesvals=wp.array([...],dtype=float)# Block values# Create BSR matrixA=bsr_from_triplets(rows_of_blocks=2,# Number of rows of blockscols_of_blocks=2,# Number of columns of blocksrows=rows,# Row indicescolumns=cols,# Column indicesvalues=vals# Block values)
     fromwarp.sparseimportbsr_zeros,bsr_identity,bsr_diag# Create empty matrixA=bsr_zeros(rows_of_blocks=4,cols_of_blocks=4,block_type=wp.float32)# Create identity matrixI=bsr_identity(rows_of_blocks=4,block_type=wp.float32)# Create diagonal matrixD=bsr_diag(diag=wp.array([1.0,2.0,3.0,4.0]))
@@ -431,6 +463,11 @@ A capsule query takes a start point and a direction rather than two endpoints. T
 `wp.mesh_get_bvh()` exposes a mesh's internal BVH to the general `wp.bvh_query_*()` APIs. This makes BVH-on...
 - 外链文档摘录:
   - https://github.com/NVIDIA/warp/releases
+    github-actionsreleased this12 Dec 02:06
+    Warp v1.20.1 is a bugfix release following v1.20.0.
+    reporting an internal Warp error when a deterministic CUDA kernel reads an array field from an element of a struct array, such as
+    (#2537). This error blocked Newton's camera sensor from rendering with determinism enabled.
+    Kernels that also perform deterministic atomic updates in their forward pass still raise this error. That case remains open in#2537.
     github-actionsreleased this30 Nov 23:46
     This is an experimental feature. The API may change without a formal deprecation cycle.
     Warp 1.20 adds experimental forward-mode jets. A jet carries derivatives along with its value, so one forward pass through an ordinary
@@ -458,9 +495,7 @@ A capsule query takes a start point and a direction rather than two endpoints. T
     github-actionsreleased this02 Nov 05:20
     Warp v1.19 is a regular feature release with updates across the library. Highlights include reusable sparse assembly, new sparse preconditioners, Surface Nets meshing, CPU performance improvements, and experimental texture-sampling gradients.
     In time stepping or a nonlinear FEM solve, a matrix's coefficients can change repeatedly while the mesh connectivity and degrees of freedom stay fixed. Reusing the nonzero pattern avoids sorting and merging the same row and column indices at every assembly.
-    importwarpaswpimportwarp.sparseassparserows=wp.array([0,0,1],dtype=wp.int32)cols=wp.array([0,0,1],dtype=wp.int32)values=wp.array([1.0,2.0,3.0],dtype=wp.float32)A=sparse.bsr_zeros(2,2,block_type=wp.float32)# New in 1.19: build a reusable map for later value updates.mapping=sparse.bsr_set_from_triplets(A,rows,cols,values,prune_numerical_zeros=False,build_mapping=True)values.assign([4.0,5.0,6.0])sparse.bsr_set_from_mapped_values(A,mapping,values)print(A.values.numpy()[:A.nnz_sync()])# [9. 6.]
-    , and keep the destination topology unchanged. The default gather reduction avoids atomics.
-    importwarpaswpimportwarp.femasfem@fem.integranddefmass(s:fem.Sa...
+    importwarpaswpimportwarp.sparseassparserows=wp.array([0,0,1],dtype=wp.int32)cols=wp.array([0,0,1],dtype=wp.int32)values=wp.array([1.0,2.0,3.0],dtype=wp.float32)A=sparse.bsr_zeros(2,2,block_type=wp.float3...
   - https://nvidia.github.io/warp/v1.17/user_guide/installation.html#building-from-source
     Installation — Warp 1.17.0
     Warp requires Python 3.10 or newer. We publish
@@ -971,11 +1006,11 @@ Saved APIC graphs can still be consumed from standalone C++ through the C API de
     - AMDGPU Support
     - RISC-V Support
     - 1. ClangIR ABI Lowering Design Document
-    - 2. ClangIR Cleanup and Exception Handling Design
-    - 3. ClangIR Code Duplication Roadmap
-    - 4. ClangIR Emit Points
-    - 5. ClangIR Points-to Analysis
-    - clang - the Clang C, C++, and Objective-C compiler
+    - 2. ClangIR Analysis-Based Warnings
+    - 3. ClangIR Cleanup and Exception Handling Design
+    - 4. ClangIR Code Duplication Roadmap
+    - 5. ClangIR Emit Points
+    - 6. ClangIR Points-to Analysis
 - Compare 摘要: v1.13.0 -> v1.14.0
   - commits: 137
   - files changed: 300+ returned files (GitHub compare API file list cap)
@@ -1378,53 +1413,3 @@ def raycast_world(
 
 # Launch kernel to query world 2
 wp.launch(raycast_world, dim=1, i...
-- 外链文档摘录:
-  - https://docs.nvidia.com/cuda/nvrtc/index.html#precompiled-headers-cuda-12-8
-    1. Introduction â NVRTC 13.5 documentation
-    - 1.Introduction
-    - v13.5 |PDF|ArchiveÂ
-    NVRTC is a runtime compilation library for CUDA C++. It accepts CUDA C++ source code in
-    character string form and creates handles that can be used to obtain the GPU executable code. The PTX/cubin/cuda_tile IR
-    generated by NVRTC can be loaded bycuModuleLoadDataandcuModuleLoadDataEx. In addition, the PTX or cubin modules can be linked with other modules by using the nvJitLink library or usingcuLinkAddDataof the
-    CUDA Driver API. This facility can often provide optimizations and performance not
-    In the absence of NVRTC (or any runtime compilation support in CUDA), users needed to
-    NVRTC addresses these issues by providing a library interface that eliminates overhead associated with spawning separate processes, disk I/O, and so on, while keeping application deployment simple.
-    NVRTC is supported on the following platforms: Linux x86_64, Linux aarch64, Windows x86_64.
-    Note: NVRTC does not depend on any other libraries or headers from the CUDA toolkit, and can be run on a system without a GPU.
-    NVRTC is part of the CUDA Toolkit release and the components are organized as follows in the CUDA toolkit installation directory:
-    This chapter presents the API of NVRTC. Basic usage of the API is explained inBasic Usage.
-    Precompiled header (PCH) (CUDA 12.8+)
-    Bundled Headers (CUDA 13.3+)
-    NVRTC defines the following enumeration type and function for API call error handling.
-    The enumerated type nvrtcResult defines API call result codes.
-    NVRTC API functions return nvrtcResult to indicate the call result.
-    resultâ[in]CUDA Runtime Compilation API result code.
-    nvrtcGetNumSupportedArchs sets the output parameter
-    with the number of architectures supported by NVRTC.
-    nvrtcGetSupportedArchs populates the array passed via the output parameter
-    with the architectures supported by NVRTC.
-    with the CUDA Runtime Compilation version number.
-    This can then be used to pass an array tonvrtcGetSupportedArchsto get the supported architectures.
-    numArchsâ[out]number of supported architectures.
-    The array is sorted in the ascending order. The size of the array to be passed can be determined usingnvrtcGetNumSupportedArchs.
-    supportedArchsâ[out]sorted array of supported architectures.
-    majorâ[out]CUDA Runtime Compilation major version number.
-    minorâ[out]CUDA Runtime Compilation minor version number.
-    nvrtcResultnvrtcAddNameExpression(nvrtcProgram prog, const char *const name_expression)
-    nvrtcAddNameExpression notes the given name expression denoting the address of aglobalfunction ordevice/__constant__ variable.
-    nvrtcResultnvrtcCompileProgram(nvrtcProgram prog, int numOptions, const char *const *options)
-    nvrtcCompileProgram compiles the given program.
-    nvrtcSetFlowCallback registers a callback function that the compiler will invoke at different points during a call to nvrtcCompileProgram, and the callback function can decide whether to cancel compilation by returning specific values.
-    progâ[in]CUDA Runtime Compilation program.
-    name_expressionâ[in]constant expression denoting the address of aglobalfunction ordevice/__constant__ variable.
-    It supports compile options listed inSupported Compile Options.
-    numOptionsâ[in]Number of compiler options passed.
-    optionsâ[in]Compiler options in the form of C string array.
-    progâ[out]CUDA Runtime Compilation program.
-    must be greater than or equal to 0.
-    includeNamesâ[in]Name of each header by which they can be included in the CUDA program source.
-    is 0. These headers must be included with the exact names specified here.
-    to extract the cuda_tile IR generated for Tile code.
-    cubinâ[out]Compiled and assembled result.
-    The value of cubinSizeRet is set to 0 if the value specified to
-    No LTO IR is available if the program was compiled without
